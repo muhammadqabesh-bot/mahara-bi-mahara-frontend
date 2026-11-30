@@ -1,27 +1,42 @@
-import { useTranslation } from "react-i18next";
+import { Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import PublicOnlyRoute from "./routes/PublicOnlyRoute";
+import AdminRoute from "./routes/AdminRoute";
+import MemberLayout from "./components/layout/MemberLayout";
+import PublicLayout from "./components/layout/PublicLayout";
+import Landing from "./pages/public/Landing";
+import Login from "./pages/public/Login";
+import Register from "./pages/public/Register";
+
+import { useAuth } from "./hooks/useAuth";
 
 function App() {
-  const { t, i18n } = useTranslation();
-
-  const toggleLanguage = () => {
-    const nextLang = i18n.language === "ar" ? "en" : "ar";
-    i18n.changeLanguage(nextLang);
-  };
+  const { isAuthenticated, isAdmin } = useAuth();
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-2xl font-bold">{t("app_name")}</h1>
-        <button
-          onClick={toggleLanguage}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 "
-        >
-          {t("switch_lang")}
-        </button>
-      </div>
+    <Routes>
 
-      <p className="mt-6 text-lg">{t("welcome")}</p>
-    </div>
+      <Route element={<PublicOnlyRoute />}>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MemberLayout />}>
+          <Route path="/explore" element={<h1>اكتشاف</h1>} />
+          <Route path="/wallet" element={<h1>المحفظة</h1>} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="/admin/users" element={<h1>إدارة المستخدمين</h1>} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
