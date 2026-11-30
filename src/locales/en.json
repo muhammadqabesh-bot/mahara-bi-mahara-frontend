@@ -4,5 +4,12 @@
   "login": "Login",
   "register": "Create Account",
   "explore": "Explore Skills",
-  "switch_lang": "العربية"
+  "switch_lang": "العربية",
+  "mainNavigation": "Main navigation",
+  "howItWorks": "How it works",
+  "trainers": "Trainers",
+  "packages": "Packages",
+  "about": "About",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu"
 }

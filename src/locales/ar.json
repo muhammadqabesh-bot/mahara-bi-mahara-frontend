@@ -4,5 +4,12 @@
   "login": "تسجيل الدخول",
   "register": "إنشاء حساب",
   "explore": "استكشاف المهارات",
-  "switch_lang": "English"
+  "switch_lang": "English",
+  "mainNavigation": "التنقل الرئيسي",
+  "howItWorks": "كيف تعمل",
+  "trainers": "المدربون",
+  "packages": "الباقات",
+  "about": "عن المنصة",
+  "openMenu": "فتح القائمة",
+  "closeMenu": "إغلاق القائمة"
 }

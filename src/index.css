@@ -3,4 +3,38 @@
 @theme {
   /* الخط الافتراضي لكل المشروع */
   --font-sans: "Tajawal", sans-serif;
+  --font-sans: "Tajawal", sans-serif;
+
+  /* الألوان الأساسية (الأزرار، العناوين المميزة، والهوية) */
+  --color-primary: #6f4ef2; /* rgba(111, 78, 242, 1) - اللون البنفسجي الأساسي */
+  --color-primary-hover: #6544e8; /* rgba(101, 68, 232, 1) - درجة أغمق للهوفر */
+  --color-primary-light: #8b5cf6; /* rgba(139, 92, 246, 1) - درجة أفتح للزخارف */
+  --color-primary-soft: #ede9fe; /* rgba(237, 233, 254, 1) - خلفية بطاقات الشعار والأيقونات */
+  --color-secondary: #181530; /* rgba(24, 21, 48, 1) - الكحلي الغامق جداً للشعار */
+
+  /* تدرج الأزرار والبطاقات المميزة (Linear Gradient) */
+  --color-gradient-start: #7c5dfa; /* rgba(124, 93, 250, 1) */
+  --color-gradient-end: #6544e8; /* rgba(101, 68, 232, 1) */
+
+  /* الخلفيات والأسطح */
+  --color-bg: #f2eeff; /* rgba(242, 238, 255, 1) - خلفية الصفحة الفاتحة */
+  --color-surface: #ffffff; /* rgba(255, 255, 255, 1) - البطاقات والنافبار */
+  --color-surface-tint: #f8f7ff; /* خلفيات ثانوية خفيفة */
+
+  /* النصوص والحدود */
+  --color-text-main: #1e1b39; /* rgba(30, 27, 57, 1) - العناوين والنصوص الأساسية */
+  --color-text-secondary: #4b4668; /* rgba(75, 70, 104, 1) - النصوص الفرعية والوصف */
+  --color-text-muted: #6b6687; /* rgba(107, 102, 135, 1) - النصوص الباهتة والتفاصيل */
+  --color-border: #ddd6fe; /* rgba(221, 214, 254, 1) - حدود البطاقات والأزرار */
+
+  /* ألوان الحالات (حسب متطلبات SRS) */
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
 }
