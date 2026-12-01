@@ -1,10 +1,21 @@
 import Button from "./Button";
 import Chip from "./Chip";
 
-function Card({ children, className = "", ...props }) {
+function Card({ children, className = "", variant = "default", ...props }) {
+  const variants = {
+    default: "rounded-2xl border border-primary-100 bg-surface shadow-sm",
+    flat: "rounded-2xl border border-primary-100 bg-surface shadow-none",
+    stat: "rounded-xl border-0 bg-surface p-2 shadow-none sm:rounded-2xl sm:p-3",
+  };
+  const variantStyles = variants[variant];
+
+  if (!variantStyles) {
+    throw new Error(`Unsupported card variant: ${variant}`);
+  }
+
   return (
     <article
-      className={`rounded-2xl border border-primary-100 bg-surface shadow-sm ${className}`}
+      className={`${variantStyles} ${className}`}
       {...props}
     >
       {children}

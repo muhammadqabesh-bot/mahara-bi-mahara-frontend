@@ -22,7 +22,7 @@ function App() {
           <Route path="/register" element={<Register />} />
         </Route>
       </Route>
-
+    
       <Route element={<ProtectedRoute />}>
         <Route element={<MemberLayout />}>
           <Route path="/explore" element={<h1>اكتشاف</h1>} />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Menu, X } from "lucide-react";
@@ -16,6 +16,23 @@ export default function PublicLayout() {
   const { t } = useTranslation();
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <div className="min-h-screen">
@@ -77,25 +94,55 @@ export default function PublicLayout() {
             </Link>
           </div>
 
-          <Button.Root
-            variant="ghost"
-            size="sm"
+          <Button
+            variant="ghostSoft"
+            size="icon"
             aria-label={t(menuOpen ? "closeMenu" : "openMenu")}
             aria-expanded={menuOpen}
             aria-controls="public-mobile-menu"
-            className="!h-10 !w-10 !min-w-0 !p-0 text-secondary hover:!bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
+            className="text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
             onClick={() => setMenuOpen((open) => !open)}
           >
             <Button.Icon>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </Button.Icon>
-          </Button.Root>
+          </Button>
         </nav>
 
         <div
-          id="public-mobile-menu"
-          className={`${menuOpen ? "block" : "hidden"} border-t border-border bg-bg px-5 pb-5 pt-3 sm:px-8 md:hidden`}
+          className={`fixed inset-0 z-50 md:hidden ${menuOpen ? "visible" : "invisible pointer-events-none"}`}
+          aria-hidden={!menuOpen}
         >
+          <button
+            type="button"
+            tabIndex={menuOpen ? 0 : -1}
+            aria-label={t("closeMenu")}
+            className={`absolute inset-0 h-full w-full bg-neutral-900/40 transition-opacity duration-300 ${menuOpen ? "opacity-100" : "opacity-0"}`}
+            onClick={closeMenu}
+          />
+          <aside
+            id="public-mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("mainNavigation")}
+            className={`absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col bg-bg p-5 shadow-2xl transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "translate-x-full"}`}
+          >
+            <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
+              <span className="text-lg font-bold text-secondary">
+                {t("mainNavigation")}
+              </span>
+              <Button
+                variant="ghostSoft"
+                size="icon"
+                aria-label={t("closeMenu")}
+                className="text-secondary"
+                onClick={closeMenu}
+              >
+                <Button.Icon>
+                  <X size={22} />
+                </Button.Icon>
+              </Button>
+            </div>
             <ul className="flex flex-col gap-1 text-sm font-semibold text-text-secondary">
               {navigation.map(({ label, href }) => (
                 <li key={label}>
@@ -109,22 +156,23 @@ export default function PublicLayout() {
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex items-center gap-4 border-t border-border pt-4">
+            <div className="mt-auto flex flex-col gap-4 border-t border-border pt-5">
               <Link
                 to="/login"
-                className="text-sm font-semibold text-text-secondary"
+                className="rounded-xl border border-border px-4 py-2.5 text-center text-sm font-semibold text-text-secondary"
                 onClick={closeMenu}
               >
                 {t("login")}
               </Link>
               <Link
                 to="/register"
-                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary-hover"
+                className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-bold text-white transition-colors hover:bg-primary-hover"
                 onClick={closeMenu}
               >
                 {t("register")}
               </Link>
             </div>
+          </aside>
         </div>
       </header>
       <Outlet />

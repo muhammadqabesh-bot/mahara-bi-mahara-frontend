@@ -16,7 +16,7 @@ function Button({
   const isDisabled = disabled || isLoading;
 
   const baseStyles =
-    "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 font-bold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
 
   const variants = {
     primary: "bg-primary-600 text-white hover:bg-primary-700",
@@ -24,13 +24,16 @@ function Button({
     outline:
       "border-[1.5px] border-primary-600 bg-surface text-primary-600 hover:bg-primary-50",
     cream: "bg-cream text-primary-600 hover:bg-cream/80",
-    ghost: "bg-transparent text-neutral-800 hover:bg-primary-50",
+    ghost: "bg-transparent hover:bg-primary-50",
+    ghostSoft: "bg-transparent hover:bg-primary-soft",
   };
 
   const sizes = {
-    sm: "h-9 min-w-[120px] px-4 text-sm",
-    md: "h-11 min-w-[150px] px-6 text-base",
-    lg: "h-[52px] min-w-[180px] px-8 text-lg",
+    sm: "h-9 min-w-[120px] rounded-full px-4 text-sm",
+    md: "h-11 min-w-[150px] rounded-full px-6 text-base",
+    lg: "h-[52px] min-w-[180px] rounded-full px-8 text-lg",
+    hero: "h-auto min-w-0 rounded-xl px-5 py-3 text-sm",
+    icon: "h-10 w-10 min-w-0 rounded-lg p-0",
   };
 
   const variantStyles = variants[variant];
