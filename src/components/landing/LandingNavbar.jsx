@@ -13,9 +13,42 @@ const navigation = [
 
 export default function LandingNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("how-it-works");
   const { t } = useTranslation();
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const updateActiveSection = () => {
+      const currentSection = navigation
+        .map(({ href }) => document.getElementById(href.slice(1)))
+        .filter(
+          (section) => section && section.getBoundingClientRect().top <= 110,
+        )
+        .at(-1);
+
+      setActiveSection(currentSection?.id || "how-it-works");
+    };
+
+    const updateFromHash = () => {
+      const hashTarget = window.location.hash.slice(1);
+      if (navigation.some(({ href }) => href.slice(1) === hashTarget)) {
+        setActiveSection(hashTarget);
+      }
+    };
+
+    updateActiveSection();
+    updateFromHash();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    window.addEventListener("hashchange", updateFromHash);
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("hashchange", updateFromHash);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -35,7 +68,7 @@ export default function LandingNavbar() {
   }, [menuOpen]);
 
   return (
-    <header className="bg-white text-text-main">
+    <header className="bg-white text-text-main sticky top-0 z-40">
       <nav
         aria-label={t("mainNavigation")}
         className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"
@@ -50,20 +83,26 @@ export default function LandingNavbar() {
         </Link>
 
         <ul className="hidden items-center gap-5 text-base font-bold text-neutral-700 lg:flex lg:gap-7">
-          {navigation.map(({ label, href, featured }) => (
-            <li key={label}>
-              <a
-                className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:px-4 ${
-                  featured
-                    ? "bg-primary-600 text-white hover:bg-primary-700"
-                    : "hover:text-primary-600"
-                }`}
-                href={href}
-              >
-                {t(label)}
-              </a>
-            </li>
-          ))}
+          {navigation.map(({ label, href }) => {
+            const isActive = activeSection === href.slice(1);
+
+            return (
+              <li key={label}>
+                <a
+                  aria-current={isActive ? "location" : undefined}
+                  className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:px-4 ${
+                    isActive
+                      ? "bg-primary-600 text-white hover:bg-primary-700"
+                      : "hover:bg-primary-50 hover:text-primary-600"
+                  }`}
+                  href={href}
+                  onClick={() => setActiveSection(href.slice(1))}
+                >
+                  {t(label)}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
@@ -131,17 +170,29 @@ export default function LandingNavbar() {
             </Button>
           </div>
           <ul className="flex flex-col gap-1 text-base font-bold text-neutral-700">
-            {navigation.map(({ label, href }) => (
-              <li key={label}>
-                <a
-                  className="block rounded-lg px-3 py-2.5 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary"
-                  href={href}
-                  onClick={closeMenu}
-                >
-                  {t(label)}
-                </a>
-              </li>
-            ))}
+            {navigation.map(({ label, href }) => {
+              const isActive = activeSection === href.slice(1);
+
+              return (
+                <li key={label}>
+                  <a
+                    aria-current={isActive ? "location" : undefined}
+                    className={`block rounded-lg px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary ${
+                      isActive
+                        ? "bg-primary-600 text-white hover:bg-primary-700"
+                        : "hover:bg-primary-50 hover:text-primary-700"
+                    }`}
+                    href={href}
+                    onClick={() => {
+                      setActiveSection(href.slice(1));
+                      closeMenu();
+                    }}
+                  >
+                    {t(label)}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
           <div className="mt-auto flex flex-col gap-3 border-t border-border pt-5">
             <Link

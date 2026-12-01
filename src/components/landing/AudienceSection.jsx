@@ -8,7 +8,7 @@ export default function AudienceSection() {
   return (
     <section
       aria-labelledby="audience-section-title"
-      className="mx-auto max-w-[1440px] px-5 pb-10 sm:px-8 lg:px-12 lg:pb-14"
+      className="mx-auto w-full max-w-[1440px] px-5 pb-10 sm:px-8 lg:px-12 lg:pb-14"
     >
       <article className="rounded-[20px] border border-[#e8e2eb] bg-white p-5 shadow-sm sm:px-8 sm:py-6 lg:px-10 lg:py-7">
         <div className="text-right">

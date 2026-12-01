@@ -26,7 +26,7 @@ export default function HeroArtwork() {
       {skillLabels.map(({ key, className }) => (
         <span
           key={key}
-          className={`absolute z-20 hidden text-xs font-bold text-primary-800 sm:block sm:text-sm ${className}`}
+          className={`absolute z-20 rounded px-1 py-0.5 text-[9px] font-bold leading-tight text-primary-800 sm:bg-transparent sm:px-0 sm:py-0 sm:text-sm ${className}`}
         >
           {t(`hero.skillsList.${key}`)}
         </span>
