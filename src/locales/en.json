@@ -14,6 +14,23 @@
   "about": "About",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
+  "faqSection": {
+    "title": "Frequently asked questions",
+    "questions": [
+      {
+        "question": "Do I need to pay any money?",
+        "answer": "No. If you are learning, you receive hours in exchange for teaching. If you teach, you earn credit in your wallet."
+      },
+      {
+        "question": "What happens if someone does not follow through?",
+        "answer": "The request remains on hold while the platform team reviews it, with a maximum of three warnings."
+      }
+    ],
+    "ctaTitle": "Ready to exchange your first hour of expertise?",
+    "ctaDescription": "Join today and get two free hours to start learning and teaching.",
+    "registerAction": "Start for free",
+    "loginAction": "Log in to my account"
+  },
   "audienceSection": {
     "title": "Who is Mahara bi Mahara for?",
     "description": "A diverse community bringing together people eager to learn and share knowledge:",
@@ -74,7 +91,7 @@
         "description": "Contact the teacher to agree on a time, then confirm your booking securely through your wallet."
       },
       {
-        "title": "Learn and review",
+        "title": "Confirm and review",
         "description": "Confirm the lesson is complete and share a rating to help the learning community."
       }
     ]
@@ -88,12 +105,12 @@
         "description": "Filter by skill, city, and price"
       },
       {
-        "title": "Verified teachers",
-        "description": "Genuine learner ratings"
-      },
-      {
         "title": "Secure wallet",
         "description": "Protection for both sides"
+      },
+      {
+        "title": "Verified teachers",
+        "description": "Genuine learner ratings"
       },
       {
         "title": "Flexible booking",
@@ -101,6 +118,7 @@
       }
     ],
     "searchPlaceholder": "Search by skill, governorate, or teacher...",
+    "noResults": "No teachers match your search.",
     "categoriesTitle": "All skills",
     "categories": [
       "Programming & design",

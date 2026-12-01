@@ -8,13 +8,15 @@ export default function HeroSocialProof() {
 
   return (
     <div className="mt-6 flex items-center justify-start gap-2 sm:gap-3 lg:mt-8">
-      <div className="flex -space-x-3 space-x-reverse" aria-hidden="true">
-        {members.map((member) => (
+      <div className="flex" aria-hidden="true">
+        {members.map((member, index) => (
           <img
             key={member}
             src={`https://i.pravatar.cc/100?img=${member}`}
             alt=""
-            className="h-10 w-10 shrink-0 rounded-full border-2 border-primary-700 object-cover"
+            className={`h-10 w-10 shrink-0 rounded-full border-2 border-primary-700 object-cover ${
+              index > 0 ? "-ms-3" : ""
+            }`}
           />
         ))}
       </div>
