@@ -26,13 +26,19 @@ function Input({
   );
 }
 
-function InputLabel({ children, htmlFor, className = "", ...props }) {
+function InputLabel({
+  children,
+  htmlFor,
+  spacing = true,
+  className = "",
+  ...props
+}) {
   const { id } = useContext(InputContext);
 
   return (
     <label
       htmlFor={htmlFor ?? id}
-      className={`mb-2 block text-sm font-medium text-text-main ${className}`}
+      className={`${spacing ? "mb-2" : ""} block text-sm font-medium text-text-main ${className}`}
       {...props}
     >
       {children}
@@ -40,7 +46,7 @@ function InputLabel({ children, htmlFor, className = "", ...props }) {
   );
 }
 
-function InputField({ className = "", disabled, ...props }) {
+function InputField({ className = "", disabled, unstyled = false, ...props }) {
   const { id, error, disabled: rootDisabled } = useContext(InputContext);
   const isDisabled = disabled ?? rootDisabled;
   const describedBy = [props["aria-describedby"], error ? `${id}-error` : null]
@@ -54,7 +60,7 @@ function InputField({ className = "", disabled, ...props }) {
       disabled={isDisabled}
       aria-invalid={error ? true : props["aria-invalid"]}
       aria-describedby={describedBy || undefined}
-      className={`h-12 w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 text-base text-text-main placeholder:text-[#8b7f99] focus:border-primary-600 focus:outline-none disabled:cursor-not-allowed disabled:border-[#d9cfe6] disabled:bg-[#f1eef5] ${
+      className={`${unstyled ? "" : "h-12 w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 text-base text-text-main placeholder:text-[#8b7f99] focus:border-primary-600 focus:outline-none disabled:cursor-not-allowed disabled:border-[#d9cfe6] disabled:bg-[#f1eef5]"} ${
         error ? "border-error focus:border-error" : ""
       } ${className}`}
     />

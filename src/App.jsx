@@ -3,24 +3,17 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 import AdminRoute from "./routes/AdminRoute";
 import MemberLayout from "./components/layout/MemberLayout";
-import PublicLayout from "./components/layout/PublicLayout";
 import Landing from "./pages/public/Landing";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
 
-import { useAuth } from "./hooks/useAuth";
-
 function App() {
-  const { isAuthenticated, isAdmin } = useAuth();
-
   return (
     <Routes>
       <Route element={<PublicOnlyRoute />}>
         <Route path="/" element={<Landing />} />
-        <Route element={<PublicLayout />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Route>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
       </Route>
     
       <Route element={<ProtectedRoute />}>
