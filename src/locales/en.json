@@ -11,5 +11,94 @@
   "packages": "Packages",
   "about": "About",
   "openMenu": "Open menu",
-  "closeMenu": "Close menu"
+  "closeMenu": "Close menu",
+  "hero": {
+    "eyebrow": "Learn a skill · Teach a skill",
+    "title": "Your skills are worth",
+    "highlight": "more than you imagine",
+    "description": "A Syrian platform connecting people eager to learn with those ready to teach. Choose a teacher, book a lesson, and pay securely with your wallet.",
+    "startNow": "Get started",
+    "exploreTrainers": "Explore teachers",
+    "rating": "4.9",
+    "ratingLabel": "Teacher ratings from verified learners",
+    "teachers": "Teachers",
+    "skills": "Different skills",
+    "governorates": "Syrian governorates",
+    "verifiedAccount": "Verified account",
+    "teacherRating": "Teacher rating 4.9 ⭐",
+    "statsLabel": "Numbers reflecting learner and teacher trust across the governorates",
+    "securePayment": "Secure wallet payments"
+  },
+  "howItWorksSection": {
+    "title": "How to start your journey",
+    "highlight": "and learn any skill with ease",
+    "steps": [
+      {
+        "title": "Sign up",
+        "description": "Create an account with your phone number and password, then choose a skill to learn."
+      },
+      {
+        "title": "Explore",
+        "description": "Search by skill and governorate, then compare teachers, prices, and ratings."
+      },
+      {
+        "title": "Connect and book",
+        "description": "Contact the teacher to agree on a time, then confirm your booking securely through your wallet."
+      },
+      {
+        "title": "Learn and review",
+        "description": "Confirm the lesson is complete and share a rating to help the learning community."
+      }
+    ]
+  },
+  "platformSection": {
+    "title": "Inside Mahara bi Mahara",
+    "description": "One platform. Unlimited opportunities to learn and teach.",
+    "features": [
+      {
+        "title": "Smart search",
+        "description": "Filter by skill, city, and price"
+      },
+      {
+        "title": "Verified teachers",
+        "description": "Genuine learner ratings"
+      },
+      {
+        "title": "Secure wallet",
+        "description": "Protection for both sides"
+      },
+      {
+        "title": "Flexible booking",
+        "description": "In person or online"
+      }
+    ],
+    "searchPlaceholder": "Search by skill, governorate, or teacher...",
+    "categoriesTitle": "All skills",
+    "categories": [
+      "Programming & design",
+      "Languages & translation",
+      "Digital marketing",
+      "Music & arts",
+      "Academic subjects"
+    ],
+    "book": "Book now",
+    "teachers": [
+      {
+        "title": "React app interface development",
+        "name": "Ahmad",
+        "rating": "4.9",
+        "price": "42K SYP"
+      },
+      {
+        "title": "Intensive English conversation",
+        "name": "Lina",
+        "rating": "5.0",
+        "price": "68K SYP"
+      }
+    ],
+    "teacherCtaTitle": "Have a skill? Turn it into income",
+    "teacherCtaDescription": "List your skills, set your hourly rate, and start receiving lesson requests.",
+    "teacherCtaAction": "Join as a teacher",
+    "teacherCtaReassurance": "Secure payouts through your SYP wallet"
+  }
 }

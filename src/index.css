@@ -1,38 +1,189 @@
 @import "tailwindcss";
-
 @theme {
-  /* الخط الافتراضي لكل المشروع */
+  /* الخط الافتراضي */
   --font-sans: "Tajawal", sans-serif;
-  --font-sans: "Tajawal", sans-serif;
 
-  /* الألوان الأساسية (الأزرار، العناوين المميزة، والهوية) */
-  --color-primary: #6f4ef2; /* rgba(111, 78, 242, 1) - اللون البنفسجي الأساسي */
-  --color-primary-hover: #6544e8; /* rgba(101, 68, 232, 1) - درجة أغمق للهوفر */
-  --color-primary-light: #8b5cf6; /* rgba(139, 92, 246, 1) - درجة أفتح للزخارف */
-  --color-primary-soft: #ede9fe; /* rgba(237, 233, 254, 1) - خلفية بطاقات الشعار والأيقونات */
-  --color-secondary: #181530; /* rgba(24, 21, 48, 1) - الكحلي الغامق جداً للشعار */
+  /* =========================================
+     1. مقياس الألوان الكامل (Color Scales)
+     ========================================= */
 
-  /* تدرج الأزرار والبطاقات المميزة (Linear Gradient) */
-  --color-gradient-start: #7c5dfa; /* rgba(124, 93, 250, 1) */
-  --color-gradient-end: #6544e8; /* rgba(101, 68, 232, 1) */
+  /* أرجواني - Primary */
+  --color-primary-50: #efebf3;
+  --color-primary-100: #d4c9df;
+  --color-primary-200: #b9a7cb;
+  --color-primary-300: #9e85b6;
+  --color-primary-400: #8364a2;
+  --color-primary-500: #68428e;
+  --color-primary-600: #4d207a;
+  --color-primary-700: #401b65;
+  --color-primary-800: #331551;
+  --color-primary-900: #26103c;
 
-  /* الخلفيات والأسطح */
-  --color-bg: #f2eeff; /* rgba(242, 238, 255, 1) - خلفية الصفحة الفاتحة */
-  --color-surface: #ffffff; /* rgba(255, 255, 255, 1) - البطاقات والنافبار */
-  --color-surface-tint: #f8f7ff; /* خلفيات ثانوية خفيفة */
+  /* ذهبي - Accent */
+  --color-accent-50: #fff6e6;
+  --color-accent-100: #fee8bd;
+  --color-accent-200: #feda93;
+  --color-accent-300: #fdcc6a;
+  --color-accent-400: #fdbd40;
+  --color-accent-500: #fcaf17;
+  --color-accent-600: #d19113;
+  --color-accent-700: #a6740f;
+  --color-accent-800: #7b560b;
+  --color-accent-900: #513807;
 
-  /* النصوص والحدود */
-  --color-text-main: #1e1b39; /* rgba(30, 27, 57, 1) - العناوين والنصوص الأساسية */
-  --color-text-secondary: #4b4668; /* rgba(75, 70, 104, 1) - النصوص الفرعية والوصف */
-  --color-text-muted: #6b6687; /* rgba(107, 102, 135, 1) - النصوص الباهتة والتفاصيل */
-  --color-border: #ddd6fe; /* rgba(221, 214, 254, 1) - حدود البطاقات والأزرار */
+  /* محايد - Neutral */
+  --color-neutral-50: #faf8fc;
+  --color-neutral-100: #e2dee5;
+  --color-neutral-200: #c9c5cf;
+  --color-neutral-300: #b1abb8;
+  --color-neutral-400: #9892a1;
+  --color-neutral-500: #80788b;
+  --color-neutral-600: #675f74;
+  --color-neutral-700: #4f455d;
+  --color-neutral-800: #362c47;
+  --color-neutral-900: #1e1230;
 
-  /* ألوان الحالات (حسب متطلبات SRS) */
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
+  /* =========================================
+     2. ألوان الحالات والأسطح (Semantic & Surface)
+     ========================================= */
+  --color-success: #1f9d6b;
+  --color-warning: #f59e0b;
+  --color-error: #d93b3b;
+  --color-info: #2f6fde;
+  --color-cream: #fff2eb;
+  --color-surface: #ffffff;
+  --color-ink: #1e1230;
+
+  /* =========================================
+     3. اختصارات دلالية سريعة للاستخدام اليومي
+     ========================================= */
+  --color-primary: var(--color-primary-500);
+  --color-primary-hover: var(--color-primary-600);
+  --color-accent: var(--color-accent-500);
+  --color-accent-hover: var(--color-accent-600);
+
+  --color-bg: var(--color-neutral-50);
+  --color-text-main: var(--color-ink);
+  --color-text-secondary: var(--color-neutral-700);
+  --color-text-muted: var(--color-neutral-500);
+  --color-border: var(--color-neutral-200);
+
+  /* =========================================
+     4. ألوان التدرجات المعتمدة (Gradients)
+     ========================================= */
+  --color-grad-primary-from: #4d207a;
+  --color-grad-primary-to: #2e0f4f;
+
+  --color-grad-royal-from: #4d207a;
+  --color-grad-royal-to: #7b3fb5;
+
+  --color-grad-duo-from: #4d207a;
+  --color-grad-duo-to: #fcaf17;
+
+  --color-grad-sunrise-from: #fcaf17;
+  --color-grad-sunrise-to: #ff7a59;
+
+  --color-grad-soft-from: #fff2eb;
+  --color-grad-soft-to: #e9d9f7;
+
+  /* =========================================
+     5. مقياس أحجام الخطوط (Typography Scale)
+     ========================================= */
+  --text-display: 4rem; /* 64px */
+  --text-h1: 3rem; /* 48px */
+  --text-h2: 2.25rem; /* 36px */
+  --text-h3: 1.75rem; /* 28px */
+  --text-title: 1.375rem; /* 22px */
+  --text-body-l: 1.125rem; /* 18px */
+  --text-body: 1rem; /* 16px */
+  --text-label: 0.875rem; /* 14px */
+  --text-caption: 0.75rem; /* 12px */
 }
 
+/* كلاسات جاهزة للتدرجات والخطوط لتسريع الشغل */
+@layer utilities {
+  .bg-grad-primary {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-grad-primary-from),
+      var(--color-grad-primary-to)
+    );
+  }
+  .bg-grad-royal {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-grad-royal-from),
+      var(--color-grad-royal-to)
+    );
+  }
+  .bg-grad-duo {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-grad-duo-from),
+      var(--color-grad-duo-to)
+    );
+  }
+  .bg-grad-sunrise {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-grad-sunrise-from),
+      var(--color-grad-sunrise-to)
+    );
+  }
+  .bg-grad-soft {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-grad-soft-from),
+      var(--color-grad-soft-to)
+    );
+  }
+
+  .typo-display {
+    font-size: var(--text-display);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .typo-h1 {
+    font-size: var(--text-h1);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .typo-h2 {
+    font-size: var(--text-h2);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .typo-h3 {
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .typo-title {
+    font-size: var(--text-title);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .typo-body-l {
+    font-size: var(--text-body-l);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+  .typo-body {
+    font-size: var(--text-body);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+  .typo-label {
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .typo-caption {
+    font-size: var(--text-caption);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+}
 body {
   background-color: var(--color-bg);
   color: var(--color-text-main);

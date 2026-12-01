@@ -15,10 +15,9 @@ function App() {
 
   return (
     <Routes>
-
       <Route element={<PublicOnlyRoute />}>
+        <Route path="/" element={<Landing />} />
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
@@ -34,7 +33,9 @@ function App() {
           <Route path="/admin/users" element={<h1>إدارة المستخدمين</h1>} />
         </Route>
       </Route>
-
+      {
+        // بشوف كل مسارات يلي كتبها المستخدم غلط وبوجهه على الصفحة الرئيسية بدل ما يضل عالق بالصفحة يلي ما موجودة
+      }
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

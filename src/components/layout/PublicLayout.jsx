@@ -77,19 +77,19 @@ export default function PublicLayout() {
             </Link>
           </div>
 
-          <Button
+          <Button.Root
             variant="ghost"
             size="sm"
             aria-label={t(menuOpen ? "closeMenu" : "openMenu")}
             aria-expanded={menuOpen}
             aria-controls="public-mobile-menu"
-            className="h-10 w-10 !p-0 text-secondary hover:!bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
+            className="!h-10 !w-10 !min-w-0 !p-0 text-secondary hover:!bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
             onClick={() => setMenuOpen((open) => !open)}
           >
             <Button.Icon>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </Button.Icon>
-          </Button>
+          </Button.Root>
         </nav>
 
         <div

@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-const ButtonContext = createContext();
+const ButtonContext = createContext({ isLoading: false });
 
 function Button({
   children,
@@ -16,21 +16,33 @@ function Button({
   const isDisabled = disabled || isLoading;
 
   const baseStyles =
-    "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
 
   const variants = {
-    primary: "bg-primary text-white hover:bg-primary/90",
-    secondary: "bg-secondary text-white hover:bg-secondary/90",
-    outline: "border border-primary text-primary hover:bg-primary/10",
-    ghost: "text-gray-700 hover:bg-gray-100",
-    danger: "bg-red-600 text-white hover:bg-red-700",
+    primary: "bg-primary-600 text-white hover:bg-primary-700",
+    accent: "bg-accent-500 text-primary-600 hover:bg-accent-600",
+    outline:
+      "border-[1.5px] border-primary-600 bg-surface text-primary-600 hover:bg-primary-50",
+    cream: "bg-cream text-primary-600 hover:bg-cream/80",
+    ghost: "bg-transparent text-neutral-800 hover:bg-primary-50",
   };
 
   const sizes = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-5 py-2.5 text-base",
-    lg: "px-6 py-3 text-lg",
+    sm: "h-9 min-w-[120px] px-4 text-sm",
+    md: "h-11 min-w-[150px] px-6 text-base",
+    lg: "h-[52px] min-w-[180px] px-8 text-lg",
   };
+
+  const variantStyles = variants[variant];
+  const sizeStyles = sizes[size];
+
+  if (!variantStyles) {
+    throw new Error(`Unsupported button variant: ${variant}`);
+  }
+
+  if (!sizeStyles) {
+    throw new Error(`Unsupported button size: ${size}`);
+  }
 
   return (
     <ButtonContext.Provider value={{ isLoading, size, variant }}>
@@ -38,7 +50,7 @@ function Button({
         type={type}
         disabled={isDisabled}
         onClick={onClick}
-        className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+        className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
         {...props}
       >
         {children}
@@ -52,7 +64,9 @@ function ButtonIcon({ children, className = "" }) {
 
   if (isLoading) return null;
 
-  return <span className={`inline-flex shrink-0 ${className}`}>{children}</span>;
+  return (
+    <span className={`inline-flex shrink-0 ${className}`}>{children}</span>
+  );
 }
 
 function ButtonText({ children, className = "" }) {

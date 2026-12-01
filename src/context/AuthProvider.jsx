@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
     setTokenState(null);
     setUserState(null);
   };
-
+  // عم يتم ارجاع كل البيانات المتعلقة بالمستخدم و حالة تسجيل الدخول و حالة الادمن و الدوال الخاصة بتسجيل الدخول و تسجيل الخروج ب اوبجيكت واحد
   const value = {
     user,
     isAuthenticated: !!token,
@@ -34,6 +34,6 @@ export function AuthProvider({ children }) {
     login,
     logout,
   };
-
+  // shared data between all components that are wrapped with AuthProvider
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
