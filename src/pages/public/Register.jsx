@@ -6,6 +6,7 @@ import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import LoginLogo from "../../assets/icons/logoLogin.svg";
 import PurpleLogo from "../../assets/icons/LogoLoginSigne.svg";
+import { useRegistration } from "../../hooks/useRegistration";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,6 +14,24 @@ export default function Register() {
   const { t, i18n } = useTranslation();
   const direction = i18n.dir(i18n.language);
   const navigate = useNavigate();
+  const { accountData, setAccountData } = useRegistration();
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+  const updateAccountField = (field, value) => {
+    setAccountData((current) => ({ ...current, [field]: value }));
+    setPasswordError("");
+  };
+
+  const continueRegistration = (event) => {
+    event.preventDefault();
+    if (accountData.Password !== confirmPassword) {
+      setPasswordError(t("registerPage.passwordMismatch"));
+      return;
+    }
+
+    navigate("/register/profile");
+  };
 
   return (
     <main
@@ -64,10 +83,7 @@ export default function Register() {
 
           <form
             className="mt-[clamp(20px,2vw,30px)] flex flex-col gap-[clamp(12px,1.3vw,19px)]"
-            onSubmit={(event) => {
-              event.preventDefault();
-              navigate("/register/profile");
-            }}
+            onSubmit={continueRegistration}
           >
             <Input id="register-name" className="flex flex-col gap-1">
               <Input.Label
@@ -82,6 +98,11 @@ export default function Register() {
                 autoComplete="name"
                 placeholder={t("registerPage.namePlaceholder")}
                 required
+                maxLength={100}
+                value={accountData.FullName}
+                onChange={(event) =>
+                  updateAccountField("FullName", event.target.value)
+                }
                 unstyled
                 className="h-[clamp(38px,2.3vw,46px)] w-full rounded-[11px] border border-[#d9cfe6] bg-white px-4 text-[clamp(12px,0.75vw,14px)] text-neutral-800 outline-none placeholder:text-neutral-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15"
               />
@@ -107,6 +128,11 @@ export default function Register() {
                   placeholder={t("registerPage.phonePlaceholder")}
                   dir="ltr"
                   required
+                  maxLength={20}
+                  value={accountData.PhoneNumber}
+                  onChange={(event) =>
+                    updateAccountField("PhoneNumber", event.target.value)
+                  }
                   unstyled
                   className="h-[clamp(38px,2.3vw,46px)] w-full rounded-[11px] border border-[#d9cfe6] bg-white px-11 text-right text-[clamp(12px,0.75vw,14px)] text-neutral-800 outline-none placeholder:text-neutral-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15"
                 />
@@ -135,6 +161,12 @@ export default function Register() {
                   autoComplete="new-password"
                   placeholder={t("registerPage.passwordPlaceholder")}
                   required
+                  minLength={8}
+                  maxLength={72}
+                  value={accountData.Password}
+                  onChange={(event) =>
+                    updateAccountField("Password", event.target.value)
+                  }
                   unstyled
                   className="h-[clamp(38px,2.3vw,46px)] w-full rounded-[11px] border border-[#d9cfe6] bg-white px-11 text-right text-[clamp(12px,0.75vw,14px)] text-neutral-800 outline-none placeholder:text-neutral-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15"
                 />
@@ -180,6 +212,13 @@ export default function Register() {
                   autoComplete="new-password"
                   placeholder={t("registerPage.passwordPlaceholder")}
                   required
+                  minLength={8}
+                  maxLength={72}
+                  value={confirmPassword}
+                  onChange={(event) => {
+                    setConfirmPassword(event.target.value);
+                    setPasswordError("");
+                  }}
                   unstyled
                   className="h-[clamp(38px,2.3vw,46px)] w-full rounded-[11px] border border-[#d9cfe6] bg-white px-11 text-right text-[clamp(12px,0.75vw,14px)] text-neutral-800 outline-none placeholder:text-neutral-500 focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15"
                 />
@@ -203,6 +242,11 @@ export default function Register() {
                   )}
                 </button>
               </div>
+              {passwordError && (
+                <p className="m-0 text-[10px] text-error" role="alert">
+                  {passwordError}
+                </p>
+              )}
             </Input>
 
             <div className="mt-1 flex flex-col items-center gap-2">

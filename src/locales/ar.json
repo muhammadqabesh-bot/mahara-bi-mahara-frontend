@@ -28,6 +28,7 @@
     "passwordLabel": "كلمة المرور",
     "confirmPasswordLabel": "تأكيد كلمة المرور",
     "passwordPlaceholder": "أدخل كلمة المرور",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
     "submit": "إنشاء الحساب"
@@ -65,14 +66,12 @@
       "4": "خبير"
     },
     "skills": {
-      "english": "التحدث بالإنجليزية",
-      "mobileMaintenance": "صيانة الموبايلات",
-      "uiDesign": "تصميم واجهات",
-      "programming": "البرمجة",
+      "english": "الإنجليزية",
+      "arabic": "العربية",
+      "python": "بايثون",
+      "javascript": "جافاسكريبت",
       "graphicDesign": "التصميم الجرافيكي",
-      "photography": "التصوير",
-      "accounting": "المحاسبة",
-      "marketing": "التسويق"
+      "photography": "التصوير"
     },
     "bioLabel": "نبذة مختصرة (اختياري)",
     "bioPlaceholder": "نبذة مختصرة عنك",
@@ -110,8 +109,10 @@
       "french": "الفرنسية"
     },
     "socialLinksLabel": "روابط التواصل (اختياري)",
-    "socialLinksPlaceholder": "link.example125",
+    "socialLinksPlaceholder": "https://example.com",
     "complete": "تأكيد وإنشاء الحساب",
+    "submitting": "جارٍ إنشاء الحساب...",
+    "registrationFailed": "تعذّر إنشاء الحساب. حاول مرة أخرى.",
     "back": "السابق",
     "noApiNotice": "هذه واجهة تجريبية فقط، لم يتم إرسال البيانات أو إنشاء الحساب."
   },

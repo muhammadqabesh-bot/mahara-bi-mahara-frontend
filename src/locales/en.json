@@ -28,6 +28,7 @@
     "passwordLabel": "Password",
     "confirmPasswordLabel": "Confirm password",
     "passwordPlaceholder": "Enter your password",
+    "passwordMismatch": "The passwords do not match",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "submit": "Create account"
@@ -65,14 +66,12 @@
       "4": "Expert"
     },
     "skills": {
-      "english": "English speaking",
-      "mobileMaintenance": "Mobile maintenance",
-      "uiDesign": "UI design",
-      "programming": "Programming",
+      "english": "English",
+      "arabic": "Arabic",
+      "python": "Python",
+      "javascript": "JavaScript",
       "graphicDesign": "Graphic design",
-      "photography": "Photography",
-      "accounting": "Accounting",
-      "marketing": "Marketing"
+      "photography": "Photography"
     },
     "bioLabel": "Short bio (optional)",
     "bioPlaceholder": "A short introduction about you",
@@ -110,8 +109,10 @@
       "french": "French"
     },
     "socialLinksLabel": "Social links (optional)",
-    "socialLinksPlaceholder": "link.example125",
+    "socialLinksPlaceholder": "https://example.com",
     "complete": "Confirm and create account",
+    "submitting": "Creating account...",
+    "registrationFailed": "Could not create your account. Please try again.",
     "back": "Previous",
     "noApiNotice": "This is a demo interface only. No data was sent and no account was created."
   },

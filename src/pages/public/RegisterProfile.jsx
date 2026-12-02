@@ -9,20 +9,29 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Navigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
+import { useRegistration } from "../../hooks/useRegistration";
+import { useRegister } from "../../hooks/useRegister";
 
 const skillKeys = [
   "english",
-  "mobileMaintenance",
-  "uiDesign",
-  "programming",
+  "arabic",
+  "python",
+  "javascript",
   "graphicDesign",
   "photography",
-  "accounting",
-  "marketing",
 ];
 
+const skillIds = {
+  english: 1,
+  arabic: 2,
+  python: 3,
+  javascript: 4,
+  graphicDesign: 5,
+  photography: 6,
+};
 const experienceLevels = [1, 2, 3, 4];
 const initialSkillsState = {
   teaching: [],
@@ -33,22 +42,19 @@ const initialSkillsState = {
     teachingDetails: {},
   },
 };
-const languageKeys = ["english", "arabic", "french"];
-const governorateKeys = [
-  "damascus",
-  "rifDimashq",
-  "aleppo",
-  "homs",
-  "hama",
-  "latakia",
-  "tartus",
-  "idlib",
-  "daraa",
-  "suwayda",
-  "deirEzzor",
-  "raqqa",
-  "hasakah",
-  "quneitra",
+const languageIds = {
+  arabic: 1,
+  english: 2,
+  french: 3,
+};
+const languageKeys = ["arabic", "english", "french"];
+const governorates = [
+  { key: "damascus", id: 1 },
+  { key: "aleppo", id: 2 },
+  { key: "homs", id: 3 },
+  { key: "hama", id: 4 },
+  { key: "latakia", id: 5 },
+  { key: "tartus", id: 6 },
 ];
 
 function skillsReducer(state, action) {
@@ -104,7 +110,9 @@ function skillsReducer(state, action) {
 }
 
 function getSkillLabel(skill, t) {
-  return skill.startsWith("other:") ? skill.slice(6) : t(`registerProfilePage.skills.${skill}`);
+  return skill.startsWith("other:")
+    ? skill.slice(6)
+    : t(`registerProfilePage.skills.${skill}`);
 }
 
 function SkillPicker({
@@ -135,7 +143,8 @@ function SkillPicker({
     if (!normalizedName) return;
 
     const alreadyRequested = requestedSkills.some(
-      (skill) => skill.toLocaleLowerCase() === normalizedName.toLocaleLowerCase(),
+      (skill) =>
+        skill.toLocaleLowerCase() === normalizedName.toLocaleLowerCase(),
     );
     if (alreadyRequested) {
       setRequestFeedback(
@@ -154,11 +163,7 @@ function SkillPicker({
   };
 
   return (
-    <Input
-      id={id}
-      error={error}
-      className="flex flex-col gap-1"
-    >
+    <Input id={id} error={error} className="flex flex-col gap-1">
       <Input.Label
         spacing={false}
         className="text-[10px] font-medium text-neutral-800"
@@ -301,6 +306,7 @@ function SkillPicker({
 
 export default function RegisterProfile() {
   const { t, i18n } = useTranslation();
+  const { accountData } = useRegistration();
   const direction = i18n.dir(i18n.language);
   const [step, setStep] = useState(1);
   const [skills, dispatchSkills] = useReducer(
@@ -309,10 +315,10 @@ export default function RegisterProfile() {
   );
   const [formData, setFormData] = useState({
     bio: "",
-    governorateId: "damascus",
+    governorateId: 1,
     address: "",
     socialLinks: "",
-    languages: ["english", "french", "arabic"],
+    languages: ["arabic", "english", "french"],
     photoFile: null,
   });
   const [languagesOpen, setLanguagesOpen] = useState(false);
@@ -405,10 +411,40 @@ export default function RegisterProfile() {
     setCompletionMessage("");
   };
 
+  const registerMutation = useRegister();
+
   const finishProfile = (event) => {
     event.preventDefault();
-    setCompletionMessage(t("registerProfilePage.noApiNotice"));
+    const registrationPayload = {
+      ...accountData,
+      GovernorateId: formData.governorateId,
+      ProfileImage: formData.photoFile,
+      Bio: formData.bio,
+      Address: formData.address,
+      SeekSkills: skills.learning.map((skill) => ({
+        SkillId: skillIds[skill],
+        ExperienceLevel: 1,
+      })),
+      OfferSkills: skills.teaching.map((skill) => ({
+        SkillId: skillIds[skill],
+        ExperienceLevel: Number(skills.teachingDetails[skill].experienceLevel),
+        HourlyRate: Number(skills.teachingDetails[skill].hourlyRate),
+      })),
+      LanguageIds: formData.languages.map((language) => languageIds[language]),
+      SocialLinks: formData.socialLinks.trim()
+        ? [{ Platform: "Website", Url: formData.socialLinks.trim() }]
+        : [],
+    };
+    registerMutation.mutate(registrationPayload);
   };
+
+  if (
+    !accountData?.FullName ||
+    !accountData?.PhoneNumber ||
+    !accountData?.Password
+  ) {
+    return <Navigate to="/register" replace />;
+  }
 
   return (
     <main
@@ -475,11 +511,7 @@ export default function RegisterProfile() {
                   />
                 ) : (
                   <>
-                    <ImageIcon
-                      size={33}
-                      strokeWidth={2.8}
-                      aria-hidden="true"
-                    />
+                    <ImageIcon size={33} strokeWidth={2.8} aria-hidden="true" />
                     <span className="mt-0.5 text-[7px] text-error">
                       {t("registerProfilePage.noPhotoSelected")}
                     </span>
@@ -608,15 +640,13 @@ export default function RegisterProfile() {
                 className="text-[10px] font-medium text-neutral-800"
               >
                 {t("registerProfilePage.bioLabel")}
-               </Input.Label>
+              </Input.Label>
               <textarea
                 name="bio"
                 rows={1}
                 maxLength={160}
                 value={formData.bio}
-                onChange={(event) =>
-                  updateFormField("bio", event.target.value)
-                }
+                onChange={(event) => updateFormField("bio", event.target.value)}
                 placeholder={t("registerProfilePage.bioPlaceholder")}
                 className="min-h-[34px] w-full resize-y rounded-[10px] border border-[#ded3e8] bg-white px-3 py-2 text-[10px] text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15"
               />
@@ -669,8 +699,8 @@ export default function RegisterProfile() {
                   <option value="" disabled>
                     {t("registerProfilePage.governoratePlaceholder")}
                   </option>
-                  {governorateKeys.map((key) => (
-                    <option key={key} value={key}>
+                  {governorates.map(({ key, id }) => (
+                    <option key={id} value={id}>
                       {t(`registerProfilePage.governorates.${key}`)}
                     </option>
                   ))}
@@ -729,14 +759,11 @@ export default function RegisterProfile() {
                         <button
                           type="button"
                           onClick={() => toggleLanguage(language)}
-                          aria-label={t(
-                            "registerProfilePage.removeLanguage",
-                            {
-                              language: t(
-                                `registerProfilePage.languages.${language}`,
-                              ),
-                            },
-                          )}
+                          aria-label={t("registerProfilePage.removeLanguage", {
+                            language: t(
+                              `registerProfilePage.languages.${language}`,
+                            ),
+                          })}
                           className="rounded-full text-primary-800 hover:text-error focus-visible:outline-2 focus-visible:outline-primary-600"
                         >
                           <Trash2 size={10} aria-hidden="true" />
@@ -799,7 +826,7 @@ export default function RegisterProfile() {
               </Input.Label>
               <Input.Field
                 name="socialLinks"
-                type="text"
+                type="url"
                 value={formData.socialLinks}
                 onChange={(event) =>
                   updateFormField("socialLinks", event.target.value)
@@ -815,9 +842,16 @@ export default function RegisterProfile() {
                 {completionMessage}
               </p>
             )}
+            {registerMutation.isError && (
+              <p className="text-center text-xs text-error" role="alert">
+                {registerMutation.error?.message ||
+                  t("registerProfilePage.registrationFailed")}
+              </p>
+            )}
             <div className="mt-[clamp(18px,3vw,34px)] flex items-center justify-center gap-2">
               <button
                 type="button"
+                disabled={registerMutation.isPending}
                 className="flex min-h-[34px] w-1/2 items-center justify-center rounded-[10px] border-[1.5px] border-primary-600 bg-white px-3 py-2 text-center text-[10px] font-medium text-primary-600 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
                 onClick={() => {
                   setStep(1);
@@ -829,9 +863,12 @@ export default function RegisterProfile() {
               <Button
                 type="submit"
                 size="hero"
+                isLoading={registerMutation.isPending}
                 className="min-h-[34px] w-1/2 px-3 py-2 text-[10px] font-semibold"
               >
-                {t("registerProfilePage.complete")}
+                {registerMutation.isPending
+                  ? t("registerProfilePage.submitting")
+                  : t("registerProfilePage.complete")}
               </Button>
             </div>
             <div
