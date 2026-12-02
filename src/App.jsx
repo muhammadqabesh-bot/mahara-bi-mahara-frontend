@@ -6,6 +6,7 @@ import MemberLayout from "./components/layout/MemberLayout";
 import Landing from "./pages/public/Landing";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
+import RegisterProfile from "./pages/public/RegisterProfile";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/profile" element={<RegisterProfile />} />
       </Route>
     
       <Route element={<ProtectedRoute />}>

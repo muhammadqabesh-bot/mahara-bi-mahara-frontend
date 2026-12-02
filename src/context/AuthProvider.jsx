@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isAuthenticated: !!token,
-    isAdmin: !!user?.isAdmin,
+    isAdmin: !!(user?.IsAdmin ?? user?.isAdmin),
     login,
     logout,
   };

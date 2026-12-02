@@ -5,3 +5,4 @@ export const loginRequest = (data) =>
 
 export const registerRequest = (data) =>
   apiClient("/auth/register", { method: "POST", body: data });
+

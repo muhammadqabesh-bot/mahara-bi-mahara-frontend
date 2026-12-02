@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/ui/Button";
@@ -12,6 +12,7 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { t, i18n } = useTranslation();
   const direction = i18n.dir(i18n.language);
+  const navigate = useNavigate();
 
   return (
     <main
@@ -63,7 +64,10 @@ export default function Register() {
 
           <form
             className="mt-[clamp(20px,2vw,30px)] flex flex-col gap-[clamp(12px,1.3vw,19px)]"
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={(event) => {
+              event.preventDefault();
+              navigate("/register/profile");
+            }}
           >
             <Input id="register-name" className="flex flex-col gap-1">
               <Input.Label

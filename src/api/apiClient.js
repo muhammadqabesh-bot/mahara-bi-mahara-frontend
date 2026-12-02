@@ -4,14 +4,16 @@ const BASE_URL = import.meta.env.VITE_API_URL;
 
 export async function apiClient(path, { method = "GET", body } = {}) {
   const token = getToken();
+  const isFormData = body instanceof FormData;
 
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: {
-      "Content-Type": "application/json",
+      ...(!isFormData && { "Content-Type": "application/json" }),
+      "ngrok-skip-browser-warning": "true",
       ...(token && { Authorization: `Bearer ${token}` }),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
   });
 
   if (response.status === 401 && token) {
@@ -23,7 +25,10 @@ export async function apiClient(path, { method = "GET", body } = {}) {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message || "حدث خطأ");
+    const errorMessage = Array.isArray(data?.message)
+      ? data.message.join(" - ")
+      : data?.message || "حدث خطأ غير متوقع";
+    throw new Error(errorMessage);
   }
 
   return data;

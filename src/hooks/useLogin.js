@@ -1,0 +1,19 @@
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { loginRequest } from "../api/auth.api";
+import { useAuth } from "./useAuth";
+
+export function useLogin() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  return useMutation({
+    mutationFn: loginRequest,
+    onSuccess: (data) => {
+      login(data.user, data.accessToken);
+      navigate(data.user?.IsAdmin ? "/admin/users" : "/explore", {
+        replace: true,
+      });
+    },
+  });
+}
