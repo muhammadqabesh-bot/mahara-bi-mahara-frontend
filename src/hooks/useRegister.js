@@ -3,22 +3,33 @@ import { useNavigate } from "react-router-dom";
 import { registerRequest } from "../api/auth.api";
 import { useRegistration } from "./useRegistration";
 import { useAuth } from "./useAuth";
+import { syncPendingSkillRequests } from "../utils/syncPendingSkillRequests";
 
 export function useRegister() {
   const { login } = useAuth();
-  const { clearAccountData } = useRegistration();
+  const {
+    clearAccountData,
+    pendingSkillRequests,
+    setPendingSkillRequests,
+    setSkillRequestSyncError,
+  } = useRegistration();
   const navigate = useNavigate();
 
   return useMutation({
     mutationFn: registerRequest,
-    onSuccess: (data) => {
-      clearAccountData();
+    onSuccess: async (data) => {
       if (data?.accessToken && data?.user) {
         login(data.user, data.accessToken);
+        const { failedRequests, errors } =
+          await syncPendingSkillRequests(pendingSkillRequests);
+        setPendingSkillRequests(failedRequests);
+        setSkillRequestSyncError(errors.join("\n"));
+        clearAccountData();
         navigate(data.user?.IsAdmin ? "/admin/users" : "/explore", {
           replace: true,
         });
       } else {
+        clearAccountData();
         navigate("/login", { replace: true });
       }
     },

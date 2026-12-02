@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { useCreateSkillRequest } from "../../hooks/useCreateSkillRequest";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { useRegistration } from "../../hooks/useRegistration";
@@ -119,17 +121,25 @@ function SkillPicker({
   id,
   title,
   placeholder,
+  type,
   selectedSkills,
   onSelectionChange,
+  onQueueRequest,
   required = false,
   error,
 }) {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const requestMutation = useCreateSkillRequest();
   const [isOpen, setIsOpen] = useState(false);
   const [otherChecked, setOtherChecked] = useState(false);
   const [otherName, setOtherName] = useState("");
+  const [otherExperienceLevel, setOtherExperienceLevel] = useState("");
+  const [otherHourlyRate, setOtherHourlyRate] = useState("");
   const [requestedSkills, setRequestedSkills] = useState([]);
   const [requestFeedback, setRequestFeedback] = useState("");
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+  const requestInProgress = useRef(false);
 
   const toggleSkill = (skill) => {
     const updated = selectedSkills.includes(skill)
@@ -138,7 +148,8 @@ function SkillPicker({
     onSelectionChange(updated);
   };
 
-  const requestOtherSkill = () => {
+  const requestOtherSkill = async () => {
+    if (requestInProgress.current || requestMutation.isPending) return;
     const normalizedName = otherName.trim();
     if (!normalizedName) return;
 
@@ -155,11 +166,55 @@ function SkillPicker({
       return;
     }
 
-    setRequestedSkills((current) => [...current, normalizedName]);
-    setRequestFeedback(
-      t("registerProfilePage.skillRequestReady", { skill: normalizedName }),
-    );
-    setOtherName("");
+    if (
+      type === 2 &&
+      (!otherExperienceLevel ||
+        otherHourlyRate === "" ||
+        !Number.isFinite(Number(otherHourlyRate)) ||
+        Number(otherHourlyRate) < 0)
+    ) {
+      setRequestFeedback(t("registerProfilePage.skillRequestDetailsRequired"));
+      return;
+    }
+
+    const request = {
+      name: normalizedName,
+      type,
+      ...(type === 2 && {
+        experienceLevel: Number(otherExperienceLevel),
+        hourlyRate: Number(otherHourlyRate),
+      }),
+    };
+
+    requestInProgress.current = true;
+    setIsSubmittingRequest(true);
+    try {
+      if (isAuthenticated) {
+        await requestMutation.mutateAsync(request);
+      } else {
+        onQueueRequest(request);
+      }
+
+      setRequestedSkills((current) => [...current, normalizedName]);
+      setRequestFeedback(
+        t(
+          isAuthenticated
+            ? "registerProfilePage.skillRequestSent"
+            : "registerProfilePage.skillRequestQueued",
+          { skill: normalizedName },
+        ),
+      );
+      setOtherName("");
+      setOtherExperienceLevel("");
+      setOtherHourlyRate("");
+    } catch (requestError) {
+      setRequestFeedback(
+        requestError?.message || t("registerProfilePage.skillRequestFailed"),
+      );
+    } finally {
+      requestInProgress.current = false;
+      setIsSubmittingRequest(false);
+    }
   };
 
   return (
@@ -261,7 +316,7 @@ function SkillPicker({
               {t("registerProfilePage.otherSkill")}
             </label>
             {otherChecked && (
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-col gap-2">
                 <input
                   value={otherName}
                   onChange={(event) => {
@@ -276,15 +331,64 @@ function SkillPicker({
                   }}
                   maxLength={60}
                   placeholder={t("registerProfilePage.otherSkillPlaceholder")}
-                  className="h-8 min-w-0 flex-1 rounded-md border border-[#ded3e8] px-2 text-[10px] outline-none focus:border-primary-600"
+                  className="h-8 min-w-0 rounded-md border border-[#ded3e8] px-2 text-[10px] outline-none focus:border-primary-600"
                 />
+                {type === 2 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1 text-[9px] text-neutral-700">
+                      {t("registerProfilePage.experienceLevelLabel")}
+                      <select
+                        value={otherExperienceLevel}
+                        onChange={(event) => {
+                          setOtherExperienceLevel(event.target.value);
+                          setRequestFeedback("");
+                        }}
+                        className="h-8 min-w-0 rounded-md border border-[#d9cfe6] bg-white px-2 text-[10px] outline-none focus:border-primary-600"
+                      >
+                        <option value="">
+                          {t("registerProfilePage.experienceLevelPlaceholder")}
+                        </option>
+                        {[1, 2, 3, 4].map((level) => (
+                          <option key={level} value={level}>
+                            {t(
+                              `registerProfilePage.experienceLevels.${level}`,
+                            )}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1 text-[9px] text-neutral-700">
+                      {t("registerProfilePage.hourlyRateLabel")}
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        value={otherHourlyRate}
+                        onChange={(event) => {
+                          setOtherHourlyRate(event.target.value);
+                          setRequestFeedback("");
+                        }}
+                        className="h-8 min-w-0 rounded-md border border-[#d9cfe6] bg-white px-2 text-[10px] outline-none focus:border-primary-600"
+                      />
+                    </label>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={requestOtherSkill}
-                  disabled={!otherName.trim()}
-                  className="rounded-md bg-primary-600 px-3 text-[10px] text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={
+                    !otherName.trim() ||
+                    isSubmittingRequest ||
+                    requestMutation.isPending ||
+                    (type === 2 &&
+                      (!otherExperienceLevel || otherHourlyRate === ""))
+                  }
+                  className="h-8 self-start rounded-md bg-primary-600 px-3 text-[10px] text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {t("registerProfilePage.requestSkillAddition")}
+                  {isSubmittingRequest || requestMutation.isPending
+                    ? t("registerProfilePage.requestingSkill")
+                    : t("registerProfilePage.requestSkillAddition")}
                 </button>
               </div>
             )}
@@ -306,7 +410,7 @@ function SkillPicker({
 
 export default function RegisterProfile() {
   const { t, i18n } = useTranslation();
-  const { accountData } = useRegistration();
+  const { accountData, queueSkillRequest } = useRegistration();
   const direction = i18n.dir(i18n.language);
   const [step, setStep] = useState(1);
   const [skills, dispatchSkills] = useReducer(
@@ -535,8 +639,10 @@ export default function RegisterProfile() {
               id="profile-teaching-skills"
               title={t("registerProfilePage.teachingSkillsLabel")}
               placeholder={t("registerProfilePage.skillsPlaceholder")}
+              type={2}
               selectedSkills={skills.teaching}
               onSelectionChange={updateTeachingSkills}
+              onQueueRequest={queueSkillRequest}
             />
 
             {skills.teaching.map((skill) => {
@@ -619,7 +725,9 @@ export default function RegisterProfile() {
               id="profile-learning-skills"
               title={t("registerProfilePage.learningSkillsLabel")}
               placeholder={t("registerProfilePage.learningSkillsPlaceholder")}
+              type={1}
               selectedSkills={skills.learning}
+              onQueueRequest={queueSkillRequest}
               required
               error={
                 skills.errors.learning
