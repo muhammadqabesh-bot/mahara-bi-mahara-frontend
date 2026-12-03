@@ -1,218 +1,54 @@
 import {
   CalendarDays,
+  BadgeCheck,
   History,
   Presentation,
   Search,
   SlidersHorizontal,
   Star,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
-import Chip from "../../components/ui/Chip";
 import SkillCard from "../../components/ui/SkillCard";
 import { useAuth } from "../../hooks/useAuth";
 import ClockIcon from "../../assets/icons/ClockLanding.png";
 import RocketIcon from "../../assets/icons/Roket.svg";
-import TeacherPhoto from "../../assets/personLanding.png";
+import TeacherAvatar from "../../components/ui/TeacherAvatar";
 import Input from "../../components/ui/Input";
 import { getSkillIcon } from "../../utils/skillIcons";
-
-const suggestedSkills = [
-  {
-    id: 1,
-    skillName: "موشن غرافيك",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "20,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-  {
-    id: 2,
-    skillName: "برمجة",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "20,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "خبير",
-    duration: "4 ساعات",
-  },
-  {
-    id: 3,
-    skillName: "الانكليزية",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.7",
-    hourlyRate: "18,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-  {
-    id: 4,
-    skillName: "تصميم هوية بصرية",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.6",
-    hourlyRate: "15,000 ل.س / ساعة",
-    governorate: "دمشق",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 5,
-    skillName: "التسويق الرقمي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.9",
-    hourlyRate: "22,000 ل.س / ساعة",
-    governorate: "حلب",
-    experienceLevel: "خبير",
-    duration: "4 ساعات",
-  },
-  {
-    id: 6,
-    skillName: "الجداول الإلكترونية",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.5",
-    hourlyRate: "12,000 ل.س / ساعة",
-    governorate: "اللاذقية",
-    experienceLevel: "مبتدئ",
-    duration: "4 ساعات",
-  },
-  {
-    id: 7,
-    skillName: "أساسيات فوتوشوب",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.7",
-    hourlyRate: "16,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 8,
-    skillName: "أساسيات التصميم",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "19,000 ل.س / ساعة",
-    governorate: "دمشق",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-  {
-    id: 9,
-    skillName: "التصوير الفوتوغرافي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.6",
-    hourlyRate: "14,000 ل.س / ساعة",
-    governorate: "طرطوس",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 10,
-    skillName: "الرسم الرقمي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.9",
-    hourlyRate: "21,000 ل.س / ساعة",
-    governorate: "حماة",
-    experienceLevel: "خبير",
-    duration: "4 ساعات",
-  },
-  {
-    id: 11,
-    skillName: "المونتاج",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.5",
-    hourlyRate: "13,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "مبتدئ",
-    duration: "4 ساعات",
-  },
-  {
-    id: 12,
-    skillName: "تصميم واجهات موبايل",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "20,000 ل.س / ساعة",
-    governorate: "اللاذقية",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-];
-
-const suggestedTeachers = [
-  {
-    id: 1,
-    name: "عمر عبد الرحمن",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-  {
-    id: 2,
-    name: "لينا القاضي",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-  {
-    id: 3,
-    name: "عمر كمال",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-  {
-    id: 4,
-    name: "علي معطي",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-  {
-    id: 5,
-    name: "عايد سالم",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-  {
-    id: 6,
-    name: "جميل أحمد",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-];
+import useSearchTeachers from "../../hooks/useSearchTeachers";
+import { getGovernorates } from "../../api/discovery.api";
+import useDashboardStats from "../../hooks/useDashboardStats";
 
 const staticAction = () => {};
-const skillFilters = [
-  "جميع المهارات",
-  "موشن غرافيك",
-  "التصميم الغرافيكي",
-  "تصميم الواجهات",
-  "التعليق الصوتي",
-  "المحادثة",
-  "فن الإلقاء",
-];
+
+function formatHourlyRate(rate) {
+  if (rate === undefined || rate === null || rate === "") return undefined;
+  if (typeof rate === "string" && rate.includes("ل.س")) return rate;
+  const amount = Number(rate);
+  return Number.isFinite(amount)
+    ? `${amount.toLocaleString("en-US")} ل.س / ساعة`
+    : String(rate);
+}
+
+function formatExperienceLevel(level) {
+  const levels = {
+    1: "مبتدئ",
+    2: "متوسط",
+    3: "متقدم",
+    4: "خبير",
+  };
+  return levels[level] || (level ? String(level) : undefined);
+}
+
+function formatRating(rating) {
+  return rating === null || rating === undefined || Number(rating) === 0
+    ? "جديد"
+    : Number(rating).toFixed(1);
+}
 
 function StatItem({ icon: Icon, label, value }) {
   return (
@@ -234,6 +70,49 @@ function StatItem({ icon: Icon, label, value }) {
 
 export default function Home() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const dashboardStats = useDashboardStats();
+  const stats = dashboardStats.data;
+  const [searchText, setSearchText] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [governorateId, setGovernorateId] = useState("");
+  const [experienceLevel, setExperienceLevel] = useState("");
+  const [minHourlyRate, setMinHourlyRate] = useState("");
+  const [maxHourlyRate, setMaxHourlyRate] = useState("");
+  const governoratesQuery = useQuery({
+    queryKey: ["governorates"],
+    queryFn: ({ signal }) => getGovernorates(signal),
+    enabled: filtersOpen,
+    staleTime: 5 * 60 * 1000,
+  });
+  const teacherQuery = useSearchTeachers({ page: 1, pageSize: 8 });
+  const suggestedTeachers = Array.isArray(teacherQuery.data?.teachers)
+    ? teacherQuery.data.teachers
+    : [];
+  const suggestedSkills = suggestedTeachers
+    .flatMap((teacher) =>
+      (Array.isArray(teacher.skills) ? teacher.skills : []).map((skill) => ({
+        ...skill,
+        teacher,
+      })),
+    )
+    .slice(0, 9);
+  const navigateToSearch = (event) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    const filters = {
+      search: searchText.trim(),
+      governorateId,
+      experienceLevel,
+      minHourlyRate,
+      maxHourlyRate,
+    };
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    const query = params.toString();
+    navigate(`/explore/teachers-and-skills${query ? `?${query}` : ""}`);
+  };
 
   return (
     <main
@@ -291,15 +170,35 @@ export default function Home() {
             aria-label="إحصائيات حسابك"
             className="grid min-h-[82px] grid-cols-3 items-center rounded-2xl border border-neutral-200 bg-white px-2 py-2 sm:min-h-[90px] sm:px-5"
           >
-            <StatItem icon={Presentation} label="حجوزات قادمة" value="10" />
-            <StatItem icon={History} label="ساعة تعلمتها" value="22" />
-            <StatItem icon={CalendarDays} label="ساعة علمتها" value="26" />
+            <StatItem
+              icon={Presentation}
+              label="حجوزات قادمة"
+              value={stats?.connectionRequestsCount ?? 0}
+            />
+            <StatItem
+              icon={History}
+              label="ساعة تعلمتها"
+              value={stats?.totalLearningHours ?? 0}
+            />
+            <StatItem
+              icon={CalendarDays}
+              label="ساعة علمتها"
+              value={stats?.totalTeachingHours ?? 0}
+            />
           </section>
+          {dashboardStats.isError && (
+            <p role="alert" className="m-0 px-2 text-xs text-error">
+              تعذر تحميل إحصائيات الحساب: {dashboardStats.error.message}
+            </p>
+          )}
 
           <section id="home-search-section" className="space-y-3">
-            <div className="flex h-[42px] items-center gap-2 rounded-full border border-primary-100 bg-white p-1">
+            <form
+              onSubmit={navigateToSearch}
+              className="flex h-[42px] items-center gap-2 rounded-full border border-primary-100 bg-white p-1"
+            >
               <button
-                type="button"
+                type="submit"
                 aria-label="بحث"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-700 text-white transition hover:bg-primary-800"
               >
@@ -310,6 +209,8 @@ export default function Home() {
                 <Input.Field
                   name="search"
                   type="search"
+                  value={searchText}
+                  onChange={(event) => setSearchText(event.target.value)}
                   placeholder="ابحث بالمهارة، المحافظة، اسم المدرّس"
                   unstyled
                   className="h-8 w-full border-0 bg-transparent px-2 text-xs text-neutral-700 outline-none placeholder:text-neutral-400 focus:ring-0"
@@ -320,11 +221,94 @@ export default function Home() {
                 variant="ghostSoft"
                 size="icon"
                 aria-label="الفلاتر"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen((open) => !open)}
                 className="h-9 w-9 min-w-0 shrink-0 rounded-full p-0 text-primary-700"
               >
                 <SlidersHorizontal size={17} aria-hidden="true" />
               </Button>
-            </div>
+            </form>
+            {filtersOpen && (
+              <div className="mt-3 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+                <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                  المحافظة
+                  <select
+                    value={governorateId}
+                    onChange={(event) => setGovernorateId(event.target.value)}
+                    className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-600"
+                  >
+                    <option value="">كل المحافظات</option>
+                    {(governoratesQuery.data || []).map((governorate) => (
+                      <option key={governorate.id} value={governorate.id}>
+                        {governorate.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                  مستوى الخبرة
+                  <select
+                    value={experienceLevel}
+                    onChange={(event) => setExperienceLevel(event.target.value)}
+                    className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-600"
+                  >
+                    <option value="">كل المستويات</option>
+                    <option value="1">مبتدئ</option>
+                    <option value="2">متوسط</option>
+                    <option value="3">متقدم</option>
+                    <option value="4">خبير</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                  أقل سعر للساعة
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={minHourlyRate}
+                    onChange={(event) => setMinHourlyRate(event.target.value)}
+                    className="h-10 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-primary-600"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                  أعلى سعر للساعة
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={maxHourlyRate}
+                    onChange={(event) => setMaxHourlyRate(event.target.value)}
+                    className="h-10 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-primary-600"
+                  />
+                </label>
+                <div className="flex flex-col justify-end gap-2">
+                  {governoratesQuery.isError && (
+                    <span role="alert" className="text-xs text-error">
+                      {governoratesQuery.error.message}
+                    </span>
+                  )}
+                  {governoratesQuery.isFetching && (
+                    <span className="text-xs text-neutral-500">
+                      جار تحميل المحافظات...
+                    </span>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setGovernorateId("");
+                      setExperienceLevel("");
+                      setMinHourlyRate("");
+                      setMaxHourlyRate("");
+                    }}
+                    className="w-full"
+                  >
+                    إعادة ضبط الفلاتر
+                  </Button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
 
@@ -340,26 +324,53 @@ export default function Home() {
               عرض الكل
             </a>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {suggestedSkills.slice(0, 9).map((skill) => (
-              <div key={skill.id} className="rounded-[14px] bg-white">
-                <SkillCard
-                  duration={skill.duration}
-                  hourlyRate={skill.hourlyRate}
-                  title={skill.skillName}
-                  icon={getSkillIcon(skill.skillName)}
-                  description={skill.teacherName}
-                  isVerified={skill.isVerified}
-                  rating={skill.rating}
-                  governorate={skill.governorate}
-                  experienceLevel={skill.experienceLevel}
-                  actionLabel="تواصل مع المدرّس"
-                  onAction={staticAction}
+          {teacherQuery.isError ? (
+            <p
+              role="alert"
+              className="m-0 rounded-xl border border-error/20 bg-white p-5 text-sm text-error"
+            >
+              {teacherQuery.error.message}
+            </p>
+          ) : teacherQuery.isLoading ? (
+            <p
+              role="status"
+              className="m-0 rounded-xl bg-white p-5 text-sm text-neutral-600"
+            >
+              جار تحميل المهارات...
+            </p>
+          ) : suggestedSkills.length === 0 ? (
+            <p className="m-0 rounded-xl border border-neutral-200 bg-white p-5 text-center text-sm text-neutral-600">
+              لا توجد مهارات متاحة حالياً.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {suggestedSkills.map((skill) => (
+                <div
+                  key={`${skill.teacher.id}-${skill.skillId}`}
+                  className="rounded-[14px] bg-white"
                 >
-                </SkillCard>
-              </div>
-            ))}
-          </div>
+                  <SkillCard
+                    hourlyRate={formatHourlyRate(skill.hourlyRate)}
+                    title={skill.skillName}
+                    icon={getSkillIcon(skill.skillName)}
+                    description={skill.teacher.fullName}
+                    isVerified={
+                      Array.isArray(skill.teacher.badges) &&
+                      skill.teacher.badges.length > 0
+                    }
+                    rating={formatRating(skill.teacher.averageRating)}
+                    verificationBadgeTitle={skill.teacher.badges?.[0]?.name}
+                    governorate={skill.teacher.governorate}
+                    experienceLevel={formatExperienceLevel(
+                      skill.experienceLevel,
+                    )}
+                    actionLabel="تواصل مع المدرّس"
+                    onAction={staticAction}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section id="suggested-teachers" className="space-y-3">
@@ -367,56 +378,92 @@ export default function Home() {
             <h2 className="m-0 text-base font-extrabold text-primary-800">
               المدرّسون المقترحون
             </h2>
-            <a
-              href="#suggested-teachers"
+            <Link
+              to="/explore/teachers-and-skills?tab=teachers"
               className="text-xs font-bold text-accent-600 transition-colors hover:text-accent-700"
             >
               عرض الكل
-            </a>
+            </Link>
           </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {suggestedTeachers.map((teacher) => (
-              <Card
-                key={teacher.id}
-                className="flex min-w-0 flex-col justify-between gap-4 rounded-[14px] bg-white p-5 shadow-none"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <img
-                    src={TeacherPhoto}
-                    alt=""
-                    className="h-14 w-14 shrink-0 rounded-full object-cover object-top"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="m-0 truncate text-base font-bold text-neutral-800">
-                      {teacher.name}
-                    </h3>
-                    <p className="mb-0 mt-1 truncate text-xs text-neutral-500">
-                      {teacher.location}
-                    </p>
-                    <p className="mb-0 mt-1 flex items-center gap-1 whitespace-nowrap text-xs text-primary-700">
-                      <Star
-                        size={12}
-                        className="fill-accent-500 text-accent-500"
-                        aria-hidden="true"
-                      />
-                      {teacher.rating} ({teacher.reviews})
-                    </p>
-                  </div>
-                </div>
-                <p className="mb-0 my-2 min-h-10 text-xs leading-relaxed text-primary-400">
-                  {teacher.skills.join(" · ")}
-                </p>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="md"
-                  className="h-11 min-w-0 w-full rounded-full px-3 text-sm"
+          {teacherQuery.isError ? (
+            <p
+              role="alert"
+              className="m-0 rounded-xl border border-error/20 bg-white p-5 text-sm text-error"
+            >
+              {teacherQuery.error.message}
+            </p>
+          ) : teacherQuery.isLoading ? (
+            <p
+              role="status"
+              className="m-0 rounded-xl bg-white p-5 text-sm text-neutral-600"
+            >
+              جار تحميل المدرّسين...
+            </p>
+          ) : suggestedTeachers.length === 0 ? (
+            <p className="m-0 rounded-xl border border-neutral-200 bg-white p-5 text-center text-sm text-neutral-600">
+              لا يوجد مدرّسون متاحون حالياً.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {suggestedTeachers.map((teacher) => (
+                <Card
+                  key={teacher.id}
+                  className="flex min-w-0 flex-col justify-between gap-4 rounded-[14px] bg-white p-5 shadow-none"
                 >
-                  عرض الملف الشخصي
-                </Button>
-              </Card>
-            ))}
-          </div>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <TeacherAvatar
+                      src={teacher.profileImage}
+                      name={teacher.fullName}
+                      className="h-14 w-14 shrink-0 rounded-full object-cover object-top"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1">
+                        <h3 className="m-0 min-w-0 truncate text-base font-bold text-neutral-800">
+                          {teacher.fullName}
+                        </h3>
+                        {Array.isArray(teacher.badges) &&
+                          teacher.badges.length > 0 && (
+                            <BadgeCheck
+                              size={16}
+                              className="shrink-0 fill-sky-100 text-sky-600"
+                              title={teacher.badges[0].name}
+                              aria-label={teacher.badges[0].name}
+                            />
+                          )}
+                      </div>
+                      <p className="mb-0 mt-1 truncate text-xs text-neutral-500">
+                        {teacher.governorate}
+                      </p>
+                      <p className="mb-0 mt-1 flex items-center gap-1 whitespace-nowrap text-xs text-primary-700">
+                        <Star
+                          size={12}
+                          className="fill-accent-500 text-accent-500"
+                          aria-hidden="true"
+                        />
+                        {formatRating(teacher.averageRating)}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mb-0 my-2 min-h-10 text-xs leading-relaxed text-primary-400">
+                    {(Array.isArray(teacher.skills) ? teacher.skills : [])
+                      .map((skill) =>
+                        typeof skill === "string" ? skill : skill.skillName,
+                      )
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="md"
+                    className="h-11 min-w-0 w-full rounded-full px-3 text-sm"
+                  >
+                    عرض الملف الشخصي
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </main>

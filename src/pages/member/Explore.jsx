@@ -1,213 +1,180 @@
 import { useState } from "react";
-import { Search, SlidersHorizontal, Star } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { BadgeCheck, Search, SlidersHorizontal, Star } from "lucide-react";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import Chip from "../../components/ui/Chip";
 import Input from "../../components/ui/Input";
+import Pagination from "../../components/ui/Pagination";
 import SkillCard from "../../components/ui/SkillCard";
-import TeacherPhoto from "../../assets/personLanding.png";
+import TeacherAvatar from "../../components/ui/TeacherAvatar";
+import { getGovernorates, getSkills } from "../../api/discovery.api";
+import useDebounce from "../../hooks/useDebounce";
+import useSearchTeachers from "../../hooks/useSearchTeachers";
 import { getSkillIcon } from "../../utils/skillIcons";
 
-const MOCK_SKILLS = [
-  {
-    id: 1,
-    skillName: "تصميم واجهات موبايل",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "20,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-  {
-    id: 2,
-    skillName: "تصميم تجربة مستخدم",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "20,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "خبير",
-    duration: "4 ساعات",
-  },
-  {
-    id: 3,
-    skillName: "تصميم داخلي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.7",
-    hourlyRate: "18,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-  {
-    id: 4,
-    skillName: "تصميم هوية بصرية",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.6",
-    hourlyRate: "15,000 ل.س / ساعة",
-    governorate: "دمشق",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 5,
-    skillName: "موشن غرافيك",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "20,000 ل.س / ساعة",
-    governorate: "حلب",
-    experienceLevel: "متقدم",
-    duration: "4 ساعات",
-  },
-  {
-    id: 6,
-    skillName: "أساسيات التصميم",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.8",
-    hourlyRate: "19,000 ل.س / ساعة",
-    governorate: "دمشق",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 7,
-    skillName: "أساسيات فوتوشوب",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.7",
-    hourlyRate: "16,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 8,
-    skillName: "الجداول الإلكترونية",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.5",
-    hourlyRate: "12,000 ل.س / ساعة",
-    governorate: "اللاذقية",
-    experienceLevel: "مبتدئ",
-    duration: "4 ساعات",
-  },
-  {
-    id: 9,
-    skillName: "التصوير الفوتوغرافي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.6",
-    hourlyRate: "14,000 ل.س / ساعة",
-    governorate: "طرطوس",
-    experienceLevel: "متوسط",
-    duration: "4 ساعات",
-  },
-  {
-    id: 10,
-    skillName: "التسويق الرقمي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.9",
-    hourlyRate: "22,000 ل.س / ساعة",
-    governorate: "حلب",
-    experienceLevel: "خبير",
-    duration: "4 ساعات",
-  },
-  {
-    id: 11,
-    skillName: "المونتاج",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: false,
-    rating: "4.5",
-    hourlyRate: "13,000 ل.س / ساعة",
-    governorate: "حمص",
-    experienceLevel: "مبتدئ",
-    duration: "4 ساعات",
-  },
-  {
-    id: 12,
-    skillName: "الرسم الرقمي",
-    teacherName: "عمر عبد الرحمن",
-    isVerified: true,
-    rating: "4.9",
-    hourlyRate: "21,000 ل.س / ساعة",
-    governorate: "حماة",
-    experienceLevel: "خبير",
-    duration: "4 ساعات",
-  },
+const FALLBACK_SKILLS = [
+  { id: 1, name: "الإنكليزية" },
+  { id: 2, name: "العربية" },
+  { id: 3, name: "بايثون" },
+  { id: 4, name: "جافاسكريبت" },
+  { id: 5, name: "التصميم الغرافيكي" },
+  { id: 6, name: "التصوير الفوتوغرافي" },
 ];
 
-const MOCK_TEACHERS = [
-  {
-    id: 1,
-    name: "عمر عبد الرحمن",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["موشن غرافيك", "غرافيك ديزاين", "المونتاج", "التعليق الصوتي"],
-  },
-  {
-    id: 2,
-    name: "لينا القاضي",
-    location: "مدينة حمص",
-    rating: "4.8",
-    reviews: 320,
-    skills: ["تصميم الواجهات", "تصميم داخلي", "الرسم الرقمي"],
-  },
-  {
-    id: 3,
-    name: "عمر كمال",
-    location: "مدينة دمشق",
-    rating: "4.7",
-    reviews: 280,
-    skills: ["التسويق الرقمي", "إدارة المحتوى", "التصميم الغرافيكي"],
-  },
-  {
-    id: 4,
-    name: "علي معطي",
-    location: "مدينة حلب",
-    rating: "4.6",
-    reviews: 190,
-    skills: ["المونتاج", "التصوير الفوتوغرافي", "موشن غرافيك"],
-  },
-  {
-    id: 5,
-    name: "عايد سالم",
-    location: "مدينة اللاذقية",
-    rating: "4.9",
-    reviews: 510,
-    skills: ["الجداول الإلكترونية", "إدارة الأعمال", "إكسل"],
-  },
-  {
-    id: 6,
-    name: "جميل أحمد",
-    location: "مدينة حمص",
-    rating: "4.5",
-    reviews: 450,
-    skills: ["التعليق الصوتي", "فن الإلقاء", "المحادثة"],
-  },
+const EXPERIENCE_LEVELS = [
+  { value: "1", name: "مبتدئ" },
+  { value: "2", name: "متوسط" },
+  { value: "3", name: "متقدم" },
+  { value: "4", name: "خبير" },
 ];
 
-const SKILL_FILTERS = [
-  "جميع المهارات",
-  "موشن غرافيك",
-  "التصميم الغرافيكي",
-  "تصميم الواجهات",
-  "التعليق الصوتي",
-  "المحادثة",
-  "فن الإلقاء",
-];
+const EXPERIENCE_LEVEL_LABELS = {
+  1: "مبتدئ",
+  2: "متوسط",
+  3: "متقدم",
+  4: "خبير",
+  BEGINNER: "مبتدئ",
+  INTERMEDIATE: "متوسط",
+  ADVANCED: "متقدم",
+  EXPERT: "خبير",
+};
+const EXPERIENCE_LEVEL_VALUES = {
+  BEGINNER: 1,
+  INTERMEDIATE: 2,
+  ADVANCED: 3,
+  EXPERT: 4,
+};
 
+const PAGE_SIZE = 12;
 const staticAction = () => {};
 
+function formatHourlyRate(rate) {
+  if (rate === undefined || rate === null || rate === "") return undefined;
+  if (typeof rate === "string" && rate.includes("ل.س")) return rate;
+  const numericRate = Number(rate);
+  if (!Number.isFinite(numericRate)) return String(rate);
+  return `${numericRate.toLocaleString("en-US")} ل.س / ساعة`;
+}
+
+function formatExperienceLevel(level) {
+  return EXPERIENCE_LEVEL_LABELS[level] || (level ? String(level) : undefined);
+}
+
+function formatRating(rating) {
+  return rating === null || rating === undefined || Number(rating) === 0
+    ? "جديد"
+    : Number(rating).toFixed(1);
+}
+
+function getSkillResults(teachers, selectedSkillId) {
+  return teachers.flatMap((teacher) =>
+    (Array.isArray(teacher.skills) ? teacher.skills : [])
+      .filter(
+        (skill) =>
+          !selectedSkillId || String(skill.skillId) === String(selectedSkillId),
+      )
+      .map((skill) => ({ teacher, skill })),
+  );
+}
+
+function SearchError({ error }) {
+  return (
+    <p
+      role="alert"
+      className="m-0 rounded-xl border border-error/20 bg-white px-4 py-3 text-sm text-error"
+    >
+      {error?.message || "تعذر تحميل نتائج البحث. حاول مجدداً."}
+    </p>
+  );
+}
+
 export default function Explore() {
-  const [activeTab, setActiveTab] = useState("skills");
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") === "teachers" ? "teachers" : "skills",
+  );
+  const [searchText, setSearchText] = useState(
+    searchParams.get("search") || "",
+  );
+  const [selectedSkillId, setSelectedSkillId] = useState("");
+  const [governorateId, setGovernorateId] = useState(
+    searchParams.get("governorateId") || "",
+  );
+  const [experienceLevel, setExperienceLevel] = useState(
+    EXPERIENCE_LEVEL_VALUES[searchParams.get("experienceLevel")] ||
+      searchParams.get("experienceLevel") ||
+      "",
+  );
+  const [minHourlyRate, setMinHourlyRate] = useState(
+    searchParams.get("minHourlyRate") || "",
+  );
+  const [maxHourlyRate, setMaxHourlyRate] = useState(
+    searchParams.get("maxHourlyRate") || "",
+  );
+  const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const debouncedSearch = useDebounce(searchText, 400);
+
+  const filters = {
+    search: debouncedSearch,
+    skillId: selectedSkillId,
+    governorateId,
+    experienceLevel,
+    minHourlyRate,
+    maxHourlyRate,
+    matchUserSkills: false,
+    matchUserGovernorate: false,
+    page,
+    pageSize: PAGE_SIZE,
+  };
+  const isWaitingForSearch = searchText !== debouncedSearch;
+  const searchQuery = useSearchTeachers(filters, {
+    enabled: !isWaitingForSearch,
+  });
+  const skillsQuery = useQuery({
+    queryKey: ["skills"],
+    queryFn: ({ signal }) => getSkills(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+  const governoratesQuery = useQuery({
+    queryKey: ["governorates"],
+    queryFn: ({ signal }) => getGovernorates(signal),
+    enabled: filtersOpen,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const skills = skillsQuery.isError
+    ? FALLBACK_SKILLS
+    : (skillsQuery.data ?? []);
+  const teachers = Array.isArray(searchQuery.data?.teachers)
+    ? searchQuery.data.teachers
+    : [];
+  const skillResults = getSkillResults(teachers, selectedSkillId);
+  const totalPages = Number(searchQuery.data?.pagination?.totalPages) || 0;
+  const isEmpty =
+    activeTab === "skills" ? skillResults.length === 0 : teachers.length === 0;
+
+  const updateSearch = (event) => {
+    setSearchText(event.target.value);
+    setPage(1);
+  };
+
+  const resetFilters = () => {
+    setSearchText("");
+    setSelectedSkillId("");
+    setGovernorateId("");
+    setExperienceLevel("");
+    setMinHourlyRate("");
+    setMaxHourlyRate("");
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <main
@@ -216,18 +183,28 @@ export default function Explore() {
     >
       <div className="mx-auto max-w-[1440px] space-y-6">
         <section aria-label="البحث عن المدرّسين والمهارات">
-          <div className="flex h-[46px] items-center gap-2 rounded-full border border-neutral-200 bg-white p-1">
-            <button
-              type="button"
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              setPage(1);
+            }}
+            className="flex h-[46px] items-center gap-2 rounded-full border border-neutral-200 bg-white p-1"
+          >
+            <Button
+              type="submit"
+              variant="primary"
+              size="icon"
               aria-label="بحث"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-700 text-white transition hover:bg-primary-800"
+              className="h-9 w-9 shrink-0 rounded-full"
             >
               <Search size={16} aria-hidden="true" />
-            </button>
+            </Button>
             <Input id="explore-search" className="min-w-0 flex-1">
               <Input.Field
                 name="search"
                 type="search"
+                value={searchText}
+                onChange={updateSearch}
                 placeholder="ابحث بالمهارة، المحافظة، اسم المدرّس"
                 unstyled
                 className="h-9 w-full border-0 bg-transparent px-2 text-xs text-neutral-700 outline-none placeholder:text-neutral-400 focus:ring-0"
@@ -238,11 +215,103 @@ export default function Explore() {
               variant="ghostSoft"
               size="icon"
               aria-label="الفلاتر"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
               className="h-9 w-9 shrink-0 rounded-full p-0 text-primary-700"
             >
               <SlidersHorizontal size={17} aria-hidden="true" />
             </Button>
-          </div>
+          </form>
+
+          {filtersOpen && (
+            <div className="mt-3 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                المحافظة
+                <select
+                  value={governorateId}
+                  onChange={(event) => {
+                    setGovernorateId(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-600"
+                >
+                  <option value="">كل المحافظات</option>
+                  {(governoratesQuery.data || []).map((governorate) => (
+                    <option key={governorate.id} value={governorate.id}>
+                      {governorate.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                مستوى الخبرة
+                <select
+                  value={experienceLevel}
+                  onChange={(event) => {
+                    setExperienceLevel(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-600"
+                >
+                  <option value="">كل المستويات</option>
+                  {EXPERIENCE_LEVELS.map((level) => (
+                    <option key={level.value} value={level.value}>
+                      {level.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                أقل سعر للساعة
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={minHourlyRate}
+                  onChange={(event) => {
+                    setMinHourlyRate(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-primary-600"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-700">
+                أعلى سعر للساعة
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={maxHourlyRate}
+                  onChange={(event) => {
+                    setMaxHourlyRate(event.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-primary-600"
+                />
+              </label>
+              <div className="flex flex-col justify-end gap-2">
+                {governoratesQuery.isError && (
+                  <span role="alert" className="text-xs text-error">
+                    {governoratesQuery.error.message}
+                  </span>
+                )}
+                {governoratesQuery.isFetching && (
+                  <span className="text-xs text-neutral-500">
+                    جار تحميل المحافظات...
+                  </span>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="w-full"
+                >
+                  إعادة ضبط الفلاتر
+                </Button>
+              </div>
+            </div>
+          )}
         </section>
 
         <div className="flex flex-col items-start gap-3">
@@ -269,21 +338,43 @@ export default function Explore() {
 
           {activeTab === "skills" && (
             <div className="flex w-full flex-wrap justify-start gap-2">
-              {SKILL_FILTERS.map((filter, index) => (
+              <Chip
+                size="sm"
+                active={!selectedSkillId}
+                tone={!selectedSkillId ? "primary" : "soft"}
+                onClick={() => {
+                  setSelectedSkillId("");
+                  setPage(1);
+                }}
+              >
+                جميع المهارات
+              </Chip>
+              {skills.map((skill) => (
                 <Chip
-                  key={filter}
+                  key={skill.id}
                   size="sm"
-                  active={index === 0}
-                  tone={index === 0 ? "primary" : "soft"}
-                  className={
-                    index === 0
-                      ? ""
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                  active={String(skill.id) === String(selectedSkillId)}
+                  tone={
+                    String(skill.id) === String(selectedSkillId)
+                      ? "primary"
+                      : "soft"
                   }
+                  onClick={() => {
+                    setSelectedSkillId(String(skill.id));
+                    setPage(1);
+                  }}
                 >
-                  {filter}
+                  {skill.name}
                 </Chip>
               ))}
+              {skillsQuery.isError && (
+                <span
+                  role="status"
+                  className="self-center text-xs text-neutral-500"
+                >
+                  تعذر تحميل التصنيفات؛ تظهر القائمة الاحتياطية.
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -292,27 +383,59 @@ export default function Explore() {
           aria-labelledby="explore-results-heading"
           className="space-y-4"
         >
-          <h1
-            id="explore-results-heading"
-            className="m-0 text-base font-extrabold text-primary-800"
-          >
-            {activeTab === "skills" ? "مهارات مقترحة لك" : "المدرّسون المتاحون"}
-          </h1>
+          <div className="flex items-center justify-between gap-3">
+            <h1
+              id="explore-results-heading"
+              className="m-0 text-base font-extrabold text-primary-800"
+            >
+              {activeTab === "skills"
+                ? "مهارات مقترحة لك"
+                : "المدرّسون المتاحون"}
+            </h1>
+            {searchQuery.isFetching && !searchQuery.isLoading && (
+              <span role="status" className="text-xs text-neutral-500">
+                جار تحديث النتائج...
+              </span>
+            )}
+          </div>
 
-          {activeTab === "skills" ? (
+          {isWaitingForSearch ? (
+            <p
+              role="status"
+              className="m-0 rounded-xl bg-white p-5 text-sm text-neutral-600"
+            >
+              جار تجهيز البحث...
+            </p>
+          ) : searchQuery.isError ? (
+            <SearchError error={searchQuery.error} />
+          ) : searchQuery.isLoading ? (
+            <p
+              role="status"
+              className="m-0 rounded-xl bg-white p-5 text-sm text-neutral-600"
+            >
+              جار تحميل النتائج...
+            </p>
+          ) : isEmpty ? (
+            <p className="m-0 rounded-xl border border-neutral-200 bg-white p-6 text-center text-sm text-neutral-600">
+              لا توجد نتائج مطابقة. جرّب تغيير كلمات البحث أو الفلاتر.
+            </p>
+          ) : activeTab === "skills" ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {MOCK_SKILLS.map((skill) => (
+              {skillResults.map(({ teacher, skill }) => (
                 <SkillCard
-                  key={skill.id}
+                  key={`${teacher.id}-${skill.skillId}`}
                   duration={skill.duration}
-                  hourlyRate={skill.hourlyRate}
+                  hourlyRate={formatHourlyRate(skill.hourlyRate)}
                   title={skill.skillName}
                   icon={getSkillIcon(skill.skillName)}
-                  description={skill.teacherName}
-                  isVerified={skill.isVerified}
-                  rating={skill.rating}
-                  governorate={skill.governorate}
-                  experienceLevel={skill.experienceLevel}
+                  description={teacher.fullName}
+                  isVerified={
+                    Array.isArray(teacher.badges) && teacher.badges.length > 0
+                  }
+                  verificationBadgeTitle={teacher.badges?.[0]?.name}
+                  rating={formatRating(teacher.averageRating)}
+                  governorate={teacher.governorate}
+                  experienceLevel={formatExperienceLevel(skill.experienceLevel)}
                   actionLabel="تواصل مع المدرّس"
                   onAction={staticAction}
                 />
@@ -320,23 +443,34 @@ export default function Explore() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {MOCK_TEACHERS.map((teacher) => (
+              {teachers.map((teacher) => (
                 <Card
                   key={teacher.id}
                   className="flex min-w-0 flex-col justify-between gap-4 rounded-[14px] bg-white p-5 shadow-none"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <img
-                      src={TeacherPhoto}
-                      alt=""
+                    <TeacherAvatar
+                      src={teacher.profileImage}
+                      name={teacher.fullName}
                       className="h-14 w-14 shrink-0 rounded-full object-cover object-top"
                     />
                     <div className="min-w-0">
-                      <h2 className="m-0 truncate text-base font-bold text-neutral-800">
-                        {teacher.name}
-                      </h2>
+                      <div className="flex items-center gap-1">
+                        <h2 className="m-0 min-w-0 truncate text-base font-bold text-neutral-800">
+                          {teacher.fullName}
+                        </h2>
+                        {Array.isArray(teacher.badges) &&
+                          teacher.badges.length > 0 && (
+                            <BadgeCheck
+                              size={16}
+                              className="shrink-0 fill-sky-100 text-sky-600"
+                              title={teacher.badges[0].name}
+                              aria-label={teacher.badges[0].name}
+                            />
+                          )}
+                      </div>
                       <p className="mb-0 mt-1 truncate text-xs text-neutral-500">
-                        {teacher.location}
+                        {teacher.governorate}
                       </p>
                       <p className="mb-0 mt-1 flex items-center gap-1 whitespace-nowrap text-xs text-primary-700">
                         <Star
@@ -344,12 +478,14 @@ export default function Explore() {
                           className="fill-accent-500 text-accent-500"
                           aria-hidden="true"
                         />
-                        {teacher.rating} ({teacher.reviews})
+                        {formatRating(teacher.averageRating)}
                       </p>
                     </div>
                   </div>
                   <p className="my-2 min-h-10 text-xs leading-relaxed text-primary-400">
-                    {teacher.skills.join(" · ")}
+                    {(Array.isArray(teacher.skills) ? teacher.skills : [])
+                      .map((skill) => skill.skillName)
+                      .join(" · ")}
                   </p>
                   <Button
                     type="button"
@@ -362,6 +498,15 @@ export default function Explore() {
                 </Card>
               ))}
             </div>
+          )}
+
+          {!searchQuery.isError && !searchQuery.isLoading && !isEmpty && (
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              disabled={searchQuery.isPlaceholderData}
+            />
           )}
         </section>
       </div>

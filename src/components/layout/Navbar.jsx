@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Bell, Wallet2, LogOut } from "lucide-react";
+import { Wallet2, LogOut } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import { useAuth } from "../../hooks/useAuth";
+import useDashboardStats from "../../hooks/useDashboardStats";
 import Logo from "../../assets/Logo.png";
 
 export default function Navbar() {
@@ -12,6 +13,8 @@ export default function Navbar() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const displayName = user?.FullName || "مرحباً بك";
   const profileImage = user?.ProfileImage;
+  const dashboardStats = useDashboardStats();
+  const availableBalance = dashboardStats.data?.availableBalance ?? 0;
 
   const signOut = () => {
     logout();
@@ -91,8 +94,13 @@ export default function Navbar() {
               className="h-8 gap-2 whitespace-nowrap bg-accent-500 px-4 text-[11px] font-bold text-primary-900 hover:bg-accent-500"
             >
               <Wallet2 size={15} aria-hidden="true" />
-              الرصيد: 1400 ل.س
+              الرصيد: {Number(availableBalance).toLocaleString("en-US")} ل.س
             </Chip>
+            {dashboardStats.isError && (
+              <span role="alert" className="text-[10px] text-error">
+                تعذر تحميل الرصيد
+              </span>
+            )}
           </div>
           <div className="relative">
             <Button

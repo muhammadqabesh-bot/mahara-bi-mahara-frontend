@@ -61,6 +61,7 @@ export function SkillCard({
   icon: SkillIcon,
   description,
   isVerified = false,
+  verificationBadgeTitle,
   rating,
   governorate,
   experienceLevel,
@@ -90,12 +91,20 @@ export function SkillCard({
             )}
           </div>
         ) : (
-          <div className="flex w-full items-center justify-between gap-2 rounded-full bg-accent-500 px-4 py-1.5 text-sm font-bold text-neutral-900">
-            <span>{duration || category}</span>
-            {hourlyRate && (
-              <span className="text-xs font-semibold">{hourlyRate}</span>
-            )}
-          </div>
+          (duration || category || hourlyRate) && (
+            <div className="flex w-full items-center justify-between gap-2 rounded-full bg-accent-500 px-4 py-1.5 text-sm font-bold text-neutral-900">
+              {(duration || category) && <span>{duration || category}</span>}
+              {hourlyRate && (
+                <span
+                  className={`text-xs font-semibold ${
+                    !duration && !category ? "mx-auto" : ""
+                  }`}
+                >
+                  {hourlyRate}
+                </span>
+              )}
+            </div>
+          )
         )}
 
         <div className={`${image ? "mt-4" : "mt-4"} flex flex-col items-start gap-3`}>
@@ -117,7 +126,8 @@ export function SkillCard({
                   <BadgeCheck
                     size={16}
                     className="shrink-0 fill-sky-100 text-sky-600"
-                    aria-label="مدرّس موثّق"
+                    aria-label={verificationBadgeTitle || "مدرّس موثّق"}
+                    title={verificationBadgeTitle || "مدرّس موثّق"}
                     role="img"
                   />
                 )}
