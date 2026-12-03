@@ -77,3 +77,14 @@ export function searchTeachers(filters = {}, signal) {
 export function getDirectoryData(path, signal) {
   return get(path, { signal });
 }
+
+export function getTeacherById(teacherId, signal) {
+  return get(`/teachers/${encodeURIComponent(teacherId)}`, { signal });
+}
+
+export function getTeacherReviews(teacherId, { page = 1, limit = 10 } = {}, signal) {
+  return get(`/teachers/${encodeURIComponent(teacherId)}/reviews`, {
+    params: { page, limit },
+    signal,
+  });
+}

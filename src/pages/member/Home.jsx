@@ -23,8 +23,6 @@ import useSearchTeachers from "../../hooks/useSearchTeachers";
 import { getGovernorates } from "../../api/discovery.api";
 import useDashboardStats from "../../hooks/useDashboardStats";
 
-const staticAction = () => {};
-
 function formatHourlyRate(rate) {
   if (rate === undefined || rate === null || rate === "") return undefined;
   if (typeof rate === "string" && rate.includes("ل.س")) return rate;
@@ -365,7 +363,11 @@ export default function Home() {
                       skill.experienceLevel,
                     )}
                     actionLabel="تواصل مع المدرّس"
-                    onAction={staticAction}
+                    onAction={() =>
+                      navigate(
+                        `/teachers/${skill.teacher.id}?skillId=${encodeURIComponent(skill.skillId)}`,
+                      )
+                    }
                   />
                 </div>
               ))}
@@ -456,6 +458,7 @@ export default function Home() {
                     type="button"
                     variant="primary"
                     size="md"
+                    onClick={() => navigate(`/teachers/${teacher.id}`)}
                     className="h-11 min-w-0 w-full rounded-full px-3 text-sm"
                   >
                     عرض الملف الشخصي

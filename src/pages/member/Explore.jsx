@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BadgeCheck, Search, SlidersHorizontal, Star } from "lucide-react";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -48,7 +48,6 @@ const EXPERIENCE_LEVEL_VALUES = {
 };
 
 const PAGE_SIZE = 12;
-const staticAction = () => {};
 
 function formatHourlyRate(rate) {
   if (rate === undefined || rate === null || rate === "") return undefined;
@@ -91,6 +90,7 @@ function SearchError({ error }) {
 }
 
 export default function Explore() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(
     searchParams.get("tab") === "teachers" ? "teachers" : "skills",
@@ -437,7 +437,11 @@ export default function Explore() {
                   governorate={teacher.governorate}
                   experienceLevel={formatExperienceLevel(skill.experienceLevel)}
                   actionLabel="تواصل مع المدرّس"
-                  onAction={staticAction}
+                  onAction={() =>
+                    navigate(
+                      `/teachers/${teacher.id}?skillId=${encodeURIComponent(skill.skillId)}`,
+                    )
+                  }
                 />
               ))}
             </div>
@@ -491,6 +495,7 @@ export default function Explore() {
                     type="button"
                     variant="primary"
                     size="md"
+                    onClick={() => navigate(`/teachers/${teacher.id}`)}
                     className="h-11 w-full min-w-0 rounded-full px-3 text-sm"
                   >
                     عرض الملف الشخصي

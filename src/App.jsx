@@ -11,6 +11,8 @@ import Register from "./pages/public/Register";
 import RegisterProfile from "./pages/public/RegisterProfile";
 import Home from "./pages/member/Home";
 import Explore from "./pages/member/Explore";
+import Profile from "./pages/member/Profile";
+import TeacherProfile from "./pages/member/TeacherProfile";
 import { useRegistration } from "./hooks/useRegistration";
 import { syncPendingSkillRequests } from "./utils/syncPendingSkillRequests";
 
@@ -83,6 +85,8 @@ function App() {
               path="/explore/teachers-and-skills"
               element={<Explore />}
             />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/teachers/:id" element={<TeacherProfile />} />
             <Route path="/wallet" element={<h1>المحفظة</h1>} />
           </Route>
 

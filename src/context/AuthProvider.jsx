@@ -20,6 +20,11 @@ export function AuthProvider({ children }) {
     setUserState(userData);
   };
 
+  const updateUser = (userData) => {
+    setUser(userData);
+    setUserState(userData);
+  };
+
   const logout = () => {
     removeToken();
     removeUser();
@@ -32,6 +37,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!token,
     isAdmin: !!(user?.IsAdmin ?? user?.isAdmin),
     login,
+    updateUser,
     logout,
   };
   // shared data between all components that are wrapped with AuthProvider
