@@ -14,6 +14,114 @@
   "about": "About",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
+  "navbar": {
+    "mainNavigation": "Main navigation",
+    "defaultName": "Welcome",
+    "home": "Home",
+    "exploreSkills": "Teachers & skills",
+    "myBookings": "My bookings",
+    "requests": "Requests",
+    "profile": "Profile",
+    "wallet": "About",
+    "notifications": "Notifications",
+    "balance": "{{count}} hour balance",
+    "logout": "Log out"
+  },
+  "homePage": {
+    "defaultName": "there",
+    "greeting": "Hello, {{name}}",
+    "currentHoursBalance": "Your current hours balance",
+    "hours": "hours",
+    "bookLesson": "Book a lesson",
+    "teachSkill": "Teach a skill",
+    "statsLabel": "Your account statistics",
+    "upcomingBookings": "Upcoming bookings",
+    "hoursTaught": "Hours taught",
+    "hoursLearned": "Hours learned",
+    "stats": {
+      "upcoming": "5",
+      "taught": "20",
+      "learned": "12"
+    },
+    "searchAction": "Search",
+    "searchPlaceholder": "Search by skill, governorate, or teacher",
+    "filters": "Filters",
+    "recommendedTeachers": "Teachers recommended for you",
+    "recommendedDescription": "People with the experience you are looking for.",
+    "teacherCount": "{{count}} teachers",
+    "startLearning": "Start learning",
+    "upcomingSessions": "Your upcoming sessions",
+    "sessionReminder": "Don't miss your next skill-sharing session.",
+    "sessionWithTime": "{{time}} with {{teacher}}",
+    "month": "December",
+    "sessionTimes": {
+      "evening": "6:00 PM",
+      "afternoon": "2:00 PM"
+    },
+    "loading": "Loading content...",
+    "loadError": "Could not load dashboard content. Please try again later.",
+    "noTeachers": "No teachers match your search.",
+    "noSessions": "There are no upcoming sessions.",
+    "withTeacher": "With {{teacher}}",
+    "walletTitle": "SYP wallet",
+    "walletAmount": "45,000",
+    "currency": "SYP",
+    "walletReminder": "Your balance is ready for upcoming sessions",
+    "topUp": "Top up account",
+    "mottoTitle": "Give an hour, gain a skill",
+    "mottoDescription": "Share what you know and earn hours to learn something new.",
+    "skills": {
+      "uiDesign": "UI design",
+      "english": "English",
+      "motionGraphics": "Motion graphics",
+      "photography": "Photography",
+      "react": "React fundamentals",
+      "visualIdentity": "Visual identity",
+      "programming": "Programming fundamentals",
+      "audio": "Voice-over"
+    },
+    "teachers": {
+      "sara": "Sara Ahmad",
+      "omar": "Omar Khaled",
+      "mohammed": "Mohammed Ali",
+      "nour": "Nour Al-Hassan",
+      "laith": "Laith Mansour"
+    },
+    "teacherDescriptions": {
+      "saraDescription": "A motion designer experienced in creating visual stories.",
+      "mohammedDescription": "I help you build clear, easy-to-use digital interfaces.",
+      "nourDescription": "Learn the foundations of photography and composition.",
+      "laithDescription": "Practice English conversation with confidence and practical steps."
+    },
+    "locations": {
+      "damascus": "Damascus",
+      "aleppo": "Aleppo",
+      "homs": "Homs",
+      "latakia": "Latakia"
+    },
+    "durations": {
+      "fourHours": "4 hours",
+      "oneHour": "1 hour"
+    },
+    "dates": {
+      "today": "Today, {{time}}",
+      "tomorrow": "Tomorrow, {{time}}"
+    },
+    "times": {
+      "afternoon": "4:30 PM",
+      "morning": "11:00 AM"
+    },
+    "filtersList": {
+      "all": "All skills",
+      "motionGraphics": "Motion graphics",
+      "graphicDesign": "Graphic design",
+      "uiDesign": "UI design",
+      "photography": "Photography",
+      "audio": "Voice-over",
+      "conversation": "Conversation",
+      "fineArts": "Public speaking"
+    }
+  },
   "registerPage": {
     "promoLabel": "Create your Mahara bi Mahara account",
     "promoHeadline": "Create your account, save, and earn more hours!",

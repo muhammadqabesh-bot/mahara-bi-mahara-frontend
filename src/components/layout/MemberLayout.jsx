@@ -1,14 +1,11 @@
-import { Outlet, Link } from "react-router-dom";
+import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar";
 
 export default function MemberLayout() {
   return (
-    <div>
-      <nav>
-        <Link to="/explore">اكتشاف</Link> | <Link to="/wallet">المحفظة</Link>
-      </nav>
-      <main>
-        <Outlet />
-      </main>
+    <div className="min-h-screen bg-neutral-50">
+      <Navbar />
+      <Outlet />
     </div>
   );
 }

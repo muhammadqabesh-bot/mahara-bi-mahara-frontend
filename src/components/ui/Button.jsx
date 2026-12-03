@@ -20,6 +20,7 @@ function Button({
 
   const variants = {
     primary: "bg-primary-600 text-white hover:bg-primary-700",
+    secondary: "bg-accent-500 text-primary-700 hover:bg-accent-600",
     accent: "bg-accent-500 text-primary-600 hover:bg-accent-600",
     outline:
       "border-[1.5px] border-primary-600 bg-surface text-primary-600 hover:bg-primary-50",
@@ -29,19 +30,19 @@ function Button({
   };
 
   const sizes = {
+    xsm: "h-7 min-w-[100px] rounded-full px-3 text-xs",
     sm: "h-9 min-w-[120px] rounded-full px-4 text-sm",
     md: "h-11 min-w-[150px] rounded-full px-6 text-base",
     lg: "h-[52px] min-w-[180px] rounded-full px-8 text-lg",
     hero: "h-auto min-w-0 rounded-xl px-5 py-3 text-sm",
     icon: "h-10 w-10 min-w-0 rounded-lg p-0",
+    
   };
 
   const variantStyles = variants[variant];
   const sizeStyles = sizes[size];
 
-  if (!variantStyles) {
-    throw new Error(`Unsupported button variant: ${variant}`);
-  }
+
 
   if (!sizeStyles) {
     throw new Error(`Unsupported button size: ${size}`);

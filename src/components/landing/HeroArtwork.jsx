@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import Person from "../../assets/personLanding.png";
-import Clock from "../../assets/ClockLanding.png";
+import Clock from "../../assets/icons/ClockLanding.png";
 import Wallet from "../../assets/icons/WalletLanding.png";
 import HeroStats from "./HeroStats";
 

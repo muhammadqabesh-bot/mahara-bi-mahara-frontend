@@ -14,6 +14,114 @@
   "about": "عن المنصة",
   "openMenu": "فتح القائمة",
   "closeMenu": "إغلاق القائمة",
+  "navbar": {
+    "mainNavigation": "التنقل الرئيسي",
+    "defaultName": "مرحباً بك",
+    "home": "الرئيسية",
+    "exploreSkills": "المهارات والمدرّسين",
+    "myBookings": "حجوزاتي",
+    "requests": "الطلبات",
+    "profile": "الملف الشخصي",
+    "wallet": "حول",
+    "notifications": "الإشعارات",
+    "balance": "الرصيد {{count}} ساعة",
+    "logout": "تسجيل الخروج"
+  },
+  "homePage": {
+    "defaultName": "محمد",
+    "greeting": "أهلاً {{name}}",
+    "currentHoursBalance": "رصيدك الحالي من الساعات",
+    "hours": "ساعة",
+    "bookLesson": "احجز درساً",
+    "teachSkill": "علم مهارة",
+    "statsLabel": "إحصائيات حسابك",
+    "upcomingBookings": "حجوزات قادمة",
+    "hoursTaught": "ساعة علمتها",
+    "hoursLearned": "ساعة تعلمتها",
+    "stats": {
+      "upcoming": "5",
+      "taught": "20",
+      "learned": "12"
+    },
+    "searchAction": "بحث",
+    "searchPlaceholder": "ابحث بالمهارة، المحافظة، اسم المدرّس",
+    "filters": "الفلاتر",
+    "recommendedTeachers": "مدرّسون مقترحون لك",
+    "recommendedDescription": "أشخاص يملكون الخبرة التي تبحث عنها.",
+    "teacherCount": "{{count}} مدرّسين",
+    "startLearning": "ابدأ التعلم",
+    "upcomingSessions": "جلساتك القادمة",
+    "sessionReminder": "لا تفوّت موعد تبادل الخبرة.",
+    "sessionWithTime": "{{time}} مع {{teacher}}",
+    "month": "ديسمبر",
+    "sessionTimes": {
+      "evening": "6:00 م",
+      "afternoon": "2:00 م"
+    },
+    "loading": "جارٍ تحميل المحتوى...",
+    "loadError": "تعذّر تحميل محتوى الصفحة. حاول مجدداً لاحقاً.",
+    "noTeachers": "لا يوجد مدرّسون يطابقون بحثك.",
+    "noSessions": "لا توجد جلسات قادمة حالياً.",
+    "withTeacher": "مع {{teacher}}",
+    "walletTitle": "محفظة SYP",
+    "walletAmount": "45,000",
+    "currency": "ل.س",
+    "walletReminder": "رصيدك جاهز لجلساتك القادمة",
+    "topUp": "شحن الحساب",
+    "mottoTitle": "ساعة منك، مهارة لك",
+    "mottoDescription": "شارك خبرتك مع الآخرين واجمع ساعات تتعلم بها شيئاً جديداً.",
+    "skills": {
+      "uiDesign": "تصميم واجهات",
+      "english": "اللغة الإنجليزية",
+      "motionGraphics": "موشن غرافيك",
+      "photography": "التصوير",
+      "react": "أساسيات React",
+      "visualIdentity": "بناء الهوية البصرية",
+      "programming": "أساسيات البرمجة",
+      "audio": "التعليق الصوتي"
+    },
+    "teachers": {
+      "sara": "سارة أحمد",
+      "omar": "عمر خالد",
+      "mohammed": "محمد العلي",
+      "nour": "نور الحسن",
+      "laith": "ليث منصور"
+    },
+    "teacherDescriptions": {
+      "saraDescription": "مصممة موشن غرافيك بخبرة في صناعة القصص البصرية.",
+      "mohammedDescription": "أساعدك على بناء واجهات رقمية واضحة وسهلة الاستخدام.",
+      "nourDescription": "نتعلم معاً أساسيات التصوير وتكوين الصورة.",
+      "laithDescription": "تدرب على المحادثة الإنجليزية بثقة وخطوات عملية."
+    },
+    "locations": {
+      "damascus": "دمشق",
+      "aleppo": "حلب",
+      "homs": "حمص",
+      "latakia": "اللاذقية"
+    },
+    "durations": {
+      "fourHours": "4 ساعات",
+      "oneHour": "ساعة واحدة"
+    },
+    "dates": {
+      "today": "اليوم، {{time}}",
+      "tomorrow": "غداً، {{time}}"
+    },
+    "times": {
+      "afternoon": "04:30 مساءً",
+      "morning": "11:00 صباحاً"
+    },
+    "filtersList": {
+      "all": "جميع المهارات",
+      "motionGraphics": "موشن غرافيك",
+      "graphicDesign": "التصميم الغرافيكي",
+      "uiDesign": "تصميم الواجهات",
+      "photography": "التصوير",
+      "audio": "التعليق الصوتي",
+      "conversation": "المحادثة",
+      "fineArts": "فن الإلقاء"
+    }
+  },
   "registerPage": {
     "promoLabel": "أنشئ حسابك في مهارة بمهارة",
     "promoHeadline": "أنشئ حسابك ووفّر واكسب المزيد من رصيد الساعات!",

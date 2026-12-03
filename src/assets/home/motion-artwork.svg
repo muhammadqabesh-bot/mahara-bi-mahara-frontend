@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="20" y1="18" x2="610" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1FA"/>
+      <stop offset="1" stop-color="#D9C8F5"/>
+    </linearGradient>
+    <linearGradient id="sphere" x1="180" y1="65" x2="418" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBBF45"/>
+      <stop offset=".48" stop-color="#A449DD"/>
+      <stop offset="1" stop-color="#4D207A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="323" cy="184" r="115" fill="#6A2C91" fill-opacity=".12"/>
+  <path d="M140 230c38-4 38-105 77-105s39 129 78 129 39-180 78-180 38 139 77 139 38-75 76-75" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <path d="M140 230c38-4 38-105 77-105s39 129 78 129 39-180 78-180 38 139 77 139 38-75 76-75" stroke="#6B2B99" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="319" cy="188" r="57" fill="url(#sphere)"/>
+  <circle cx="300" cy="167" r="13" fill="#fff" fill-opacity=".7"/>
+  <path d="m249 82 11 19m116 159 17 12M193 258l-20 8m294-163 19-12" stroke="#FCAF17" stroke-width="12" stroke-linecap="round"/>
+</svg>

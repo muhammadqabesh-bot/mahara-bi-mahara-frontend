@@ -9,6 +9,8 @@ import Landing from "./pages/public/Landing";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
 import RegisterProfile from "./pages/public/RegisterProfile";
+import Home from "./pages/member/Home";
+import Explore from "./pages/member/Explore";
 import { useRegistration } from "./hooks/useRegistration";
 import { syncPendingSkillRequests } from "./utils/syncPendingSkillRequests";
 
@@ -76,7 +78,11 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<MemberLayout />}>
-            <Route path="/explore" element={<h1>اكتشاف</h1>} />
+            <Route path="/explore" element={<Home />} />
+            <Route
+              path="/explore/teachers-and-skills"
+              element={<Explore />}
+            />
             <Route path="/wallet" element={<h1>المحفظة</h1>} />
           </Route>
 

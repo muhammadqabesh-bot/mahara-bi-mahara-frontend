@@ -20,6 +20,7 @@ export default function Chip({
   const toneStyles = {
     default: 'bg-cream text-primary-600 hover:bg-accent-50',
     soft: 'bg-primary-100 text-neutral-800 hover:bg-primary-200',
+    primary: 'bg-primary-700 text-white hover:bg-primary-800',
   };
   const colorStyles = toneStyles[tone];
 
@@ -33,7 +34,9 @@ export default function Chip({
       onClick={onClick}
       className={`inline-flex items-center justify-center rounded-full font-bold transition-colors ${sizeStyles} ${
         active
-          ? 'bg-accent-500 text-primary-600'
+          ? tone === 'primary'
+            ? colorStyles
+            : 'bg-accent-500 text-primary-600'
           : colorStyles
       } ${
         onClick
