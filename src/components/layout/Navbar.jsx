@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Wallet2, LogOut, Menu, X, Settings } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import { useAuth } from "../../hooks/useAuth";
@@ -8,6 +9,7 @@ import useDashboardStats from "../../hooks/useDashboardStats";
 import Logo from "../../assets/Logo.png";
 
 export default function Navbar() {
+  const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -15,7 +17,7 @@ export default function Navbar() {
   const [mobileMenuPath, setMobileMenuPath] = useState(null);
   const isMobileMenuOpen = mobileMenuPath === pathname;
   const mobileMenuRef = useRef(null);
-  const displayName = user?.FullName || "مرحباً بك";
+  const displayName = user?.FullName || t("navbar.defaultName");
   const profileImage = user?.ProfileImage;
   const dashboardStats = useDashboardStats();
   const availableBalance = dashboardStats.data?.availableBalance ?? 0;
@@ -51,9 +53,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 bg-white">
       <nav
-        aria-label="التنقل الرئيسي"
+        aria-label={t("navbar.mainNavigation")}
         className="relative mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10"
-        dir="rtl"
+        dir={i18n.dir()}
       >
         <div className="hidden shrink-0 items-center gap-8 lg:flex">
           <Link
@@ -63,7 +65,7 @@ export default function Navbar() {
           >
             <img className="h-10 w-10 object-contain" src={Logo} alt="" />
             <span className="text-base font-extrabold sm:text-lg">
-              مهارة بمهارة
+              {t("navbar.brand")}
             </span>
           </Link>
         </div>
@@ -80,7 +82,7 @@ export default function Navbar() {
               }`
             }
           >
-            الرئيسية
+            {t("navbar.home")}
           </NavLink>
           <NavLink
             to="/explore/teachers-and-skills"
@@ -92,25 +94,31 @@ export default function Navbar() {
               }`
             }
           >
-            المدرّسين والمهارات
+            {t("navbar.exploreSkills")}
           </NavLink>
-          <a
-            href="/explore#sessions"
-            className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:bg-neutral-50"
+          <NavLink
+            to="/bookings"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                isActive
+                  ? "bg-primary-700 text-white"
+                  : "text-neutral-600 hover:bg-neutral-50"
+              }`
+            }
           >
-            حجوزاتي
-          </a>
+            {t("navbar.myBookings")}
+          </NavLink>
           <a
             href="/explore#requests"
             className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:bg-neutral-50"
           >
-            الطلبات
+            {t("navbar.requests")}
           </a>
           <NavLink
             to="/wallet"
             className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:bg-neutral-50"
           >
-            حول
+            {t("navbar.wallet")}
           </NavLink>
         </div>
 
@@ -122,11 +130,11 @@ export default function Navbar() {
               className="h-8 gap-2 whitespace-nowrap bg-accent-500 px-4 text-[11px] font-bold text-primary-900 hover:bg-accent-500"
             >
               <Wallet2 size={15} aria-hidden="true" />
-              الرصيد: {Number(availableBalance).toLocaleString("en-US")} ل.س
+              {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
             </Chip>
             {dashboardStats.isError && (
               <span role="alert" className="text-[10px] text-error">
-                تعذر تحميل الرصيد
+                {t("navbar.balanceLoadError")}
               </span>
             )}
           </div>
@@ -135,7 +143,7 @@ export default function Navbar() {
               to="/profile"
               onClick={() => setProfileMenuOpen(false)}
               className="flex min-w-0 items-center gap-2 rounded-full py-1 ps-1 pe-2 text-neutral-800 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-              aria-label={`الملف الشخصي: ${displayName}`}
+              aria-label={t("navbar.profileAria", { name: displayName })}
             >
               {profileImage ? (
                 <img
@@ -157,14 +165,14 @@ export default function Navbar() {
                 type="button"
                 variant="ghostSoft"
                 size="sm"
-                aria-label="خيارات الحساب"
+                aria-label={t("navbar.accountOptions")}
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setProfileMenuOpen((open) => !open)}
                 className="h-9 min-w-0 gap-1 rounded-full px-2 text-neutral-700"
               >
                 <Settings size={16} aria-hidden="true" />
-                <span className="hidden xl:inline">خيارات</span>
+                <span className="hidden xl:inline">{t("navbar.options")}</span>
               </Button>
 
               {profileMenuOpen && (
@@ -181,7 +189,7 @@ export default function Navbar() {
                     onClick={() => setProfileMenuOpen(false)}
                     className="flex h-10 items-center rounded-xl px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-600"
                   >
-                    الملف الشخصي
+                    {t("navbar.profile")}
                   </Link>
                   <Button
                   type="button"
@@ -192,7 +200,7 @@ export default function Navbar() {
                   className="h-10 w-full justify-start rounded-xl border-0 text-error hover:bg-error/5"
                 >
                   <LogOut size={16} aria-hidden="true" />
-                  تسجيل الخروج
+                  {t("navbar.logout")}
                   </Button>
                 </div>
               )}
@@ -211,7 +219,7 @@ export default function Navbar() {
           >
             <img className="h-9 w-9 shrink-0 object-contain" src={Logo} alt="" />
             <span className="hidden truncate text-[1rem] font-extrabold min-[400px]:inline">
-              مهارة بمهارة
+              {t("navbar.brand")}
             </span>
           </Link>
 
@@ -222,13 +230,13 @@ export default function Navbar() {
               className="h-8 gap-1.5 whitespace-nowrap bg-accent-500 px-2.5 text-[0.6875rem] font-bold text-primary-900 hover:bg-accent-500 sm:gap-2 sm:px-3"
             >
               <Wallet2 size={14} aria-hidden="true" />
-              الرصيد: {Number(availableBalance).toLocaleString("en-US")} ل.س
+              {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
             </Chip>
             <Button
               type="button"
               variant="ghostSoft"
               size="icon"
-              aria-label="القائمة"
+              aria-label={t("navbar.menu")}
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation-menu"
               onClick={() =>
@@ -246,7 +254,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            aria-label="إغلاق القائمة"
+            aria-label={t("navbar.closeMenu")}
             tabIndex={isMobileMenuOpen ? 0 : -1}
             onClick={() => setMobileMenuPath(null)}
             className={`fixed inset-x-0 bottom-0 top-[76px] z-40 bg-neutral-900/30 transition-opacity duration-300 lg:hidden ${
@@ -263,7 +271,7 @@ export default function Navbar() {
             className={`fixed bottom-0 right-0 top-[76px] z-50 w-[min(85vw,22rem)] overflow-y-auto border-l border-primary-100 bg-white p-3 shadow-xl transition-transform duration-300 ease-out sm:p-4 lg:hidden ${
               isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
             }`}
-            dir="rtl"
+            dir={i18n.dir()}
           >
               <Link
                 to="/profile"
@@ -289,10 +297,10 @@ export default function Navbar() {
               <div className="mb-2 flex items-center justify-between rounded-xl bg-accent-50 px-4 py-3 text-[0.8125rem] font-bold text-primary-800">
                 <span className="inline-flex items-center gap-2">
                   <Wallet2 size={16} aria-hidden="true" />
-                  رصيد المحفظة
+                  {t("navbar.walletBalance")}
                 </span>
                 <span>
-                  {Number(availableBalance).toLocaleString("en-US")} ل.س
+                  {Number(availableBalance).toLocaleString("en-US")} SYP
                 </span>
               </div>
 
@@ -303,42 +311,42 @@ export default function Navbar() {
                   onClick={() => setMobileMenuPath(null)}
                   className={mobileLinkClass}
                 >
-                  الرئيسية
+                  {t("navbar.home")}
                 </NavLink>
                 <NavLink
                   to="/explore/teachers-and-skills"
                   onClick={() => setMobileMenuPath(null)}
                   className={mobileLinkClass}
                 >
-                  المدرّسين والمهارات
+                  {t("navbar.exploreSkills")}
                 </NavLink>
-                <a
-                  href="/explore#sessions"
+                <NavLink
+                  to="/bookings"
                   onClick={() => setMobileMenuPath(null)}
-                  className={mobileLinkClass({ isActive: false })}
+                  className={mobileLinkClass}
                 >
-                  حجوزاتي
-                </a>
+                  {t("navbar.myBookings")}
+                </NavLink>
                 <a
                   href="/explore#requests"
                   onClick={() => setMobileMenuPath(null)}
                   className={mobileLinkClass({ isActive: false })}
                 >
-                  الطلبات
+                  {t("navbar.requests")}
                 </a>
                 <NavLink
                   to="/wallet"
                   onClick={() => setMobileMenuPath(null)}
                   className={mobileLinkClass}
                 >
-                  حول
+                  {t("navbar.wallet")}
                 </NavLink>
                 <NavLink
                   to="/profile"
                   onClick={() => setMobileMenuPath(null)}
                   className={mobileLinkClass}
                 >
-                  الملف الشخصي
+                  {t("navbar.profile")}
                 </NavLink>
               </div>
 
@@ -350,7 +358,7 @@ export default function Navbar() {
                 className="mt-3 h-11 w-full justify-start rounded-xl border-0 text-error hover:bg-error/5"
               >
                 <LogOut size={16} aria-hidden="true" />
-                تسجيل الخروج
+                {t("navbar.logout")}
               </Button>
           </div>
         </div>

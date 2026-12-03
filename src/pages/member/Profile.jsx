@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -18,7 +19,6 @@ import {
   Shield,
   Star,
   Trash2,
-  X,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useProfile, useProfileMutation } from "../../hooks/useProfile";
@@ -26,6 +26,7 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import Chip from "../../components/ui/Chip";
 import Input from "../../components/ui/Input";
+import Modal from "../../components/ui/Modal";
 import TeacherAvatar from "../../components/ui/TeacherAvatar";
 import {
   PROFILE_GOVERNORATES,
@@ -33,35 +34,36 @@ import {
   PROFILE_SKILL_CATALOG,
 } from "../../api/profile.api";
 
-const EXPERIENCE_LABELS = {
-  1: "مبتدئ",
-  2: "متوسط",
-  3: "متقدم",
-  4: "خبير",
-  BEGINNER: "مبتدئ",
-  INTERMEDIATE: "متوسط",
-  ADVANCED: "متقدم",
-  EXPERT: "خبير",
+const EXPERIENCE_LABEL_KEYS = {
+  1: "profile.experience.beginner",
+  2: "profile.experience.intermediate",
+  3: "profile.experience.advanced",
+  4: "profile.experience.expert",
+  BEGINNER: "profile.experience.beginner",
+  INTERMEDIATE: "profile.experience.intermediate",
+  ADVANCED: "profile.experience.advanced",
+  EXPERT: "profile.experience.expert",
 };
 const SOCIAL_PLATFORMS = ["LinkedIn", "GitHub", "Behance", "Instagram", "Website"];
-const STATUS_LABELS = {
-  PENDING: "قيد المراجعة",
-  APPROVED: "مقبول",
-  REJECTED: "مرفوض",
+const STATUS_LABEL_KEYS = {
+  PENDING: "profile.status.pending",
+  APPROVED: "profile.status.approved",
+  REJECTED: "profile.status.rejected",
 };
 
-function getExperienceLabel(level) {
-  return EXPERIENCE_LABELS[String(level).toUpperCase()] || "غير محدد";
+function getExperienceLabel(level, t) {
+  const key = EXPERIENCE_LABEL_KEYS[String(level).toUpperCase()];
+  return key ? t(key) : t("profile.unknown");
 }
 
-function getSkillName(skill) {
+function getSkillName(skill, t) {
   return (
     skill.skillName ||
     skill.SkillName ||
     PROFILE_SKILL_CATALOG.find(
       (item) => String(item.id) === String(skill.skillId ?? skill.SkillId),
     )?.name ||
-    "مهارة"
+    t("profile.skill")
   );
 }
 
@@ -88,11 +90,11 @@ function getLanguageItems(languages) {
     .filter((language) => language?.name);
 }
 
-function getSocialItems(links) {
+function getSocialItems(links, t) {
   if (!Array.isArray(links)) return [];
   return links
     .map((link) => ({
-      platform: link?.platform || link?.Platform || "رابط",
+      platform: link?.platform || link?.Platform || t("profile.link"),
       url: link?.url || link?.Url || "",
     }))
     .filter((link) => {
@@ -105,12 +107,12 @@ function getSocialItems(links) {
     });
 }
 
-function formatDate(value) {
-  if (!value) return "تاريخ غير محدد";
+function formatDate(value, language, t) {
+  if (!value) return t("profile.dateUnknown");
   const date = new Date(value);
   return Number.isNaN(date.getTime())
-    ? "تاريخ غير محدد"
-    : date.toLocaleDateString("ar-SY", {
+    ? t("profile.dateUnknown")
+    : date.toLocaleDateString(language === "en" ? "en-US" : "ar-SY", {
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -131,42 +133,6 @@ function SectionHeading({ icon: Icon, title, action }) {
   );
 }
 
-function Dialog({ title, onClose, children, wide = false }) {
-  return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-900/45 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={`max-h-[90dvh] w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl sm:p-6 ${
-          wide ? "max-w-2xl" : "max-w-lg"
-        }`}
-        dir="rtl"
-      >
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 className="m-0 text-lg font-extrabold text-primary-800">{title}</h2>
-          <Button
-            type="button"
-            variant="ghostSoft"
-            size="icon"
-            aria-label="إغلاق"
-            onClick={onClose}
-            className="h-9 w-9 rounded-full"
-          >
-            <X size={18} aria-hidden="true" />
-          </Button>
-        </div>
-        {children}
-      </section>
-    </div>
-  );
-}
-
 function FormField({ id, label, value, onChange, ...inputProps }) {
   return (
     <Input id={id}>
@@ -176,7 +142,7 @@ function FormField({ id, label, value, onChange, ...inputProps }) {
   );
 }
 
-function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }) {
+function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd, t }) {
   const isOffer = type === "OFFER";
   const Icon = isOffer ? BookOpen : Globe;
 
@@ -194,7 +160,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
             className="min-w-0"
           >
             <Plus size={16} aria-hidden="true" />
-            إضافة مهارة
+            {t("profile.addSkill")}
           </Button>
         }
       />
@@ -213,16 +179,18 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="m-0 truncate text-sm font-bold text-neutral-800">
-                      {getSkillName(skill)}
+                      {getSkillName(skill, t)}
                     </h3>
                     <p className="mb-0 mt-1 text-xs text-neutral-600">
-                      مستوى الخبرة: {getExperienceLabel(skill.experienceLevel)}
+                      {t("profile.experienceLevel", { level: getExperienceLabel(skill.experienceLevel, t) })}
                     </p>
                     {isOffer && (
                       <p className="mb-0 mt-2 text-sm font-bold text-primary-700">
                         {skill.hourlyRate === null || skill.hourlyRate === undefined
-                          ? "السعر غير متاح من الخادم"
-                          : `${Number(skill.hourlyRate).toLocaleString("en-US")} SYP / ساعة`}
+                          ? t("profile.priceUnavailable")
+                          : t("common.perHour", {
+                              amount: Number(skill.hourlyRate).toLocaleString("en-US"),
+                            })}
                       </p>
                     )}
                   </div>
@@ -231,7 +199,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
                       type="button"
                       variant="ghostSoft"
                       size="icon"
-                      aria-label={`تعديل ${getSkillName(skill)}`}
+                      aria-label={t("profile.editSkillAria", { skill: getSkillName(skill, t) })}
                       onClick={() => onEdit(type, skill)}
                       className="h-9 w-9 text-primary-700"
                     >
@@ -241,10 +209,10 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
                       type="button"
                       variant="ghostSoft"
                       size="icon"
-                      aria-label={`حذف ${getSkillName(skill)}`}
+                      aria-label={t("profile.deleteSkillAria", { skill: getSkillName(skill, t) })}
                       title={
                         cannotRemoveLast
-                          ? "يجب الإبقاء على مهارة تعلّم واحدة على الأقل"
+                          ? t("profile.seekSkillRequired")
                           : undefined
                       }
                       disabled={cannotRemoveLast}
@@ -257,7 +225,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
                 </div>
                 {cannotRemoveLast && (
                   <p className="mb-0 mt-2 text-[0.6875rem] leading-5 text-neutral-500">
-                    يشترط النظام وجود مهارة واحدة على الأقل ترغب بتعلّمها.
+                    {t("profile.seekSkillRequiredNotice")}
                   </p>
                 )}
               </li>
@@ -266,7 +234,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
         </ul>
       ) : (
         <div className="rounded-xl border border-dashed border-neutral-300 px-4 py-6 text-center text-sm text-neutral-500">
-          لا توجد مهارات في هذه القائمة بعد. أضف مهارة للبدء.
+          {t("profile.skillsEmpty")}
         </div>
       )}
     </Card>
@@ -274,6 +242,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd }
 }
 
 export default function Profile() {
+  const { t, i18n } = useTranslation();
   const { user, updateUser } = useAuth();
   const profileQuery = useProfile();
   const profileMutation = useProfileMutation();
@@ -288,7 +257,7 @@ export default function Profile() {
   });
   const profile = profileQuery.data?.profile;
   const languages = getLanguageItems(profile?.languages);
-  const socialLinks = getSocialItems(profile?.socialLinks);
+  const socialLinks = getSocialItems(profile?.socialLinks, t);
 
   const openProfileEditor = () => {
     setDialog({
@@ -320,7 +289,7 @@ export default function Profile() {
       }
       return true;
     } catch (error) {
-      setNotice(error.message || "تعذر حفظ التغييرات.");
+      setNotice(error.message || t("profile.saveError"));
       setNoticeIsError(true);
       return false;
     }
@@ -339,10 +308,10 @@ export default function Profile() {
 
   const removeSkill = async (type, skill) => {
     if (type === "SEEK" && profile.seekSkills.length <= 1) return;
-    if (!window.confirm(`هل تريد حذف مهارة «${getSkillName(skill)}»؟`)) return;
+    if (!window.confirm(t("profile.deleteSkillConfirm", { skill: getSkillName(skill, t) }))) return;
     await saveAction(
       { type: "delete-skill", payload: { id: skill.id, type } },
-      "تم حذف المهارة.",
+      t("profile.skillDeleted"),
     );
   };
 
@@ -350,7 +319,7 @@ export default function Profile() {
     event.preventDefault();
     const saved = await saveAction(
       { type: "update-profile", payload: dialog.draft },
-      "تم تحديث الملف الشخصي.",
+      t("profile.profileUpdated"),
     );
     if (saved) setDialog(null);
   };
@@ -361,7 +330,7 @@ export default function Profile() {
       (skill) => String(skill.id) === String(skillDraft.skillId),
     );
     if (!selected) {
-      setNotice("اختر مهارة من القائمة المركزية.");
+      setNotice(t("profile.skillRequired"));
       setNoticeIsError(true);
       return;
     }
@@ -373,7 +342,7 @@ export default function Profile() {
         String(skill.id) !== String(skillDraft.id),
     );
     if (duplicate) {
-      setNotice("هذه المهارة موجودة في القائمة بالفعل.");
+      setNotice(t("profile.skillDuplicate"));
       setNoticeIsError(true);
       return;
     }
@@ -392,7 +361,7 @@ export default function Profile() {
         type: skillDraft.id ? "update-skill" : "add-skill",
         payload,
       },
-      "تم حفظ المهارة.",
+      t("profile.skillSaved"),
     );
     if (saved) {
       setDialog(null);
@@ -408,7 +377,7 @@ export default function Profile() {
         type: "skill-request",
         payload: { name: skillRequestName.trim() },
       },
-      "تم إرسال طلب إضافة المهارة.",
+      t("profile.skillRequestSent"),
     );
     if (saved) setSkillRequestName("");
   };
@@ -420,7 +389,7 @@ export default function Profile() {
         type: "update-languages",
         payload: dialog.selected,
       },
-      "تم تحديث اللغات.",
+      t("profile.languagesUpdated"),
     );
     if (saved) setDialog(null);
   };
@@ -437,14 +406,14 @@ export default function Profile() {
       }
     });
     if (invalidLink) {
-      setNotice("أدخل رابطاً صحيحاً يبدأ بـ https:// أو http://");
+      setNotice(t("profile.invalidLink"));
       setNoticeIsError(true);
       return;
     }
 
     const saved = await saveAction(
       { type: "update-social-links", payload: validLinks },
-      "تم حفظ الروابط.",
+      t("profile.linksSaved"),
     );
     if (saved) setDialog(null);
   };
@@ -458,23 +427,23 @@ export default function Profile() {
           phoneNumber: settingsDraft.phoneNumber ?? profile.phoneNumber ?? "",
         },
       },
-      "تم تحديث إعدادات الحساب محلياً.",
+      t("profile.accountUpdated"),
     );
     if (saved) {
       setSettingsDraft((current) => ({ ...current, password: "" }));
     }
     if (settingsDraft.password) {
       setNotice((current) =>
-        `${current} كلمة المرور لم تتغير؛ لا تتوفر نقطة API مخصصة لتحديثها بعد.`,
+        `${current} ${t("profile.passwordNotUpdated")}`,
       );
     }
   };
 
   if (profileQuery.isLoading) {
     return (
-      <main className="mx-auto max-w-[72rem] px-4 py-10" dir="rtl">
+      <main className="mx-auto max-w-[72rem] px-4 py-10" dir={i18n.dir()}>
         <Card className="animate-pulse p-8 text-sm text-neutral-500">
-          جار تحميل الملف الشخصي...
+          {t("profile.loading")}
         </Card>
       </main>
     );
@@ -482,9 +451,9 @@ export default function Profile() {
 
   if (!profile) {
     return (
-      <main className="mx-auto max-w-[72rem] px-4 py-10" dir="rtl">
+      <main className="mx-auto max-w-[72rem] px-4 py-10" dir={i18n.dir()}>
         <Card className="p-8 text-sm text-error">
-          {profileQuery.error?.message || "تعذر تحميل بيانات الحساب."}
+          {profileQuery.error?.message || t("profile.accountLoadError")}
         </Card>
       </main>
     );
@@ -509,28 +478,30 @@ export default function Profile() {
       ? null
       : Number(profile.reviewCount);
   const reviewCountLabel =
-    reviewCount === null ? "عدد التقييمات غير متاح" : `${reviewCount} تقييم`;
+    reviewCount === null
+      ? t("profile.reviewCountUnavailable")
+      : t("profile.reviewCount", { count: reviewCount });
   const averageRating = profile.averageRating
     ? Number(profile.averageRating).toFixed(1)
-    : "جديد";
+    : t("profile.ratingNew");
 
   return (
     <main
       className="min-h-[calc(100dvh-76px)] bg-neutral-50 px-4 py-7 sm:px-7 sm:py-9 lg:px-10"
-      dir="rtl"
+      dir={i18n.dir()}
     >
       <div className="mx-auto max-w-[72rem] space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-1 mt-0 text-xs font-bold tracking-wide text-accent-600">
-              مساحتك في مهارة بمهارة
+              {t("profile.spaceEyebrow")}
             </p>
             <h1 className="m-0 text-2xl font-extrabold text-primary-800 sm:text-3xl">
-              ملفي الشخصي
+              {t("profile.title")}
             </h1>
           </div>
           <span className="text-xs text-neutral-500">
-            حدّث معلوماتك ومهاراتك لتكون أقرب لمجتمع التعلّم
+            {t("profile.intro")}
           </span>
         </div>
 
@@ -541,9 +512,9 @@ export default function Profile() {
           >
             <AlertTriangle className="mt-0.5 shrink-0" size={18} aria-hidden="true" />
             <p className="m-0">
-              تعرض الصفحة بيانات تجريبية قابلة للتعديل محلياً
+              {t("profile.mockNotice")}
               {profileQuery.data.fallbackMessage
-                ? ` لأن تحميل بيانات الخادم تعذّر: ${profileQuery.data.fallbackMessage}`
+                ? t("profile.mockLoadFailure", { message: profileQuery.data.fallbackMessage })
                 : "."}
             </p>
           </div>
@@ -573,18 +544,18 @@ export default function Profile() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                   <h2 className="m-0 text-xl font-extrabold text-primary-800 sm:text-2xl">
-                    {profile.fullName || "مستخدم"}
+                    {profile.fullName || t("profile.user")}
                   </h2>
                   {profile.isVerified ? (
                     <BadgeCheck
                       size={21}
                       className="fill-sky-100 text-sky-600"
-                      title="حساب موثّق"
-                      aria-label="حساب موثّق"
+                      title={t("profile.verified")}
+                      aria-label={t("profile.verified")}
                     />
                   ) : (
                     <Chip size="sm" tone="soft" className="text-[0.6875rem]">
-                      بانتظار التوثيق
+                      {t("profile.verificationPending")}
                     </Chip>
                   )}
                 </div>
@@ -608,16 +579,16 @@ export default function Profile() {
                   </span>
                 </div>
                 <p className="mb-0 mt-3 max-w-3xl text-sm leading-7 text-neutral-600">
-                  {profile.bio || "أضف نبذة قصيرة لتعرّف الآخرين بك."}
+                  {profile.bio || t("profile.bioPrompt")}
                 </p>
                 {!profile.isVerified && hasVerificationHours && (
                   <div className="mt-4 max-w-xl">
                     <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
                       <span className="font-semibold text-primary-800">
-                        التقدم نحو توثيق الحساب
+                        {t("profile.verificationProgress")}
                       </span>
                       <span className="text-neutral-600">
-                        {teachingHours} / {requiredHours} ساعة تدريس
+                        {t("profile.teachingHours", { current: teachingHours, required: requiredHours })}
                       </span>
                     </div>
                     <div
@@ -626,7 +597,7 @@ export default function Profile() {
                       aria-valuenow={Math.min(teachingHours, requiredHours)}
                       aria-valuemin={0}
                       aria-valuemax={requiredHours}
-                      aria-label="التقدم نحو توثيق الحساب"
+                      aria-label={t("profile.verificationProgress")}
                     >
                       <div
                         className="h-full rounded-full bg-accent-500 transition-[width]"
@@ -637,7 +608,7 @@ export default function Profile() {
                 )}
                 {!profile.isVerified && !hasVerificationHours && (
                   <p className="mb-0 mt-3 text-xs text-neutral-500">
-                    لم يرسل الخادم بيانات ساعات التدريس اللازمة لعرض تقدم التوثيق.
+                    {t("profile.verificationHoursMissing")}
                   </p>
                 )}
               </div>
@@ -650,7 +621,7 @@ export default function Profile() {
                 onClick={openProfileEditor}
               >
                 <Pencil size={15} aria-hidden="true" />
-                تعديل الملف الشخصي
+                {t("profile.editProfile")}
               </Button>
               <Button
                 type="button"
@@ -668,37 +639,39 @@ export default function Profile() {
                 }}
               >
                 <Settings size={15} aria-hidden="true" />
-                إعدادات الحساب
+                {t("profile.accountSettings")}
               </Button>
             </div>
           </div>
         </Card>
 
-        <section aria-label="قوائم المهارات" className="grid gap-5 lg:grid-cols-2">
+        <section aria-label={t("profile.skillLists")} className="grid gap-5 lg:grid-cols-2">
           <SkillList
             type="OFFER"
-            title="مهارات أستطيع تدريسها"
-            description="المهارات التي تقدمها للآخرين، مع مستوى خبرتك وأجرك لكل ساعة."
+            title={t("profile.offerSkills")}
+            description={t("profile.offerDescription")}
             skills={profile.offerSkills}
             onEdit={openSkillEditor}
             onDelete={removeSkill}
             onAdd={openSkillEditor}
+            t={t}
           />
           <SkillList
             type="SEEK"
-            title="مهارات أريد تعلّمها"
-            description="المهارات التي تبحث عن شريك يساعدك على تعلّمها."
+            title={t("profile.seekSkills")}
+            description={t("profile.seekDescription")}
             skills={profile.seekSkills}
             onEdit={openSkillEditor}
             onDelete={removeSkill}
             onAdd={openSkillEditor}
+            t={t}
           />
         </section>
 
         <Card className="p-4 sm:p-5">
           <SectionHeading
             icon={Languages}
-            title="اللغات التي أتحدثها"
+            title={t("profile.languages")}
             action={
               <Button
                 type="button"
@@ -712,7 +685,7 @@ export default function Profile() {
                 }
               >
                 <Pencil size={15} aria-hidden="true" />
-                إدارة اللغات
+                {t("profile.manageLanguages")}
               </Button>
             }
           />
@@ -724,7 +697,7 @@ export default function Profile() {
                 </Chip>
               ))
             ) : (
-              <p className="m-0 text-sm text-neutral-500">لم تضف لغات إلى ملفك بعد.</p>
+              <p className="m-0 text-sm text-neutral-500">{t("profile.languagesEmpty")}</p>
             )}
           </div>
         </Card>
@@ -732,7 +705,7 @@ export default function Profile() {
         <Card className="p-4 sm:p-5">
           <SectionHeading
             icon={Link2}
-            title="روابط التواصل"
+            title={t("profile.socialLinks")}
             action={
               <Button
                 type="button"
@@ -748,7 +721,7 @@ export default function Profile() {
                 }
               >
                 <Pencil size={15} aria-hidden="true" />
-                إضافة / تعديل الروابط
+                {t("profile.editSocialLinks")}
               </Button>
             }
           />
@@ -769,12 +742,12 @@ export default function Profile() {
               ))}
             </div>
           ) : (
-            <p className="m-0 text-sm text-neutral-500">أضف روابطك المهنية لتسهيل التواصل.</p>
+            <p className="m-0 text-sm text-neutral-500">{t("profile.socialLinksEmpty")}</p>
           )}
         </Card>
 
         <Card className="p-4 sm:p-5">
-          <SectionHeading icon={Medal} title="شاراتي" />
+          <SectionHeading icon={Medal} title={t("profile.myBadges")} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {profile.badges.length ? (
               profile.badges.map((badge, index) => {
@@ -812,10 +785,10 @@ export default function Profile() {
                       </span>
                       <div className="min-w-0">
                         <h3 className="m-0 text-sm font-bold text-neutral-800">
-                          {badge.name || badge.Name || "شارة"}
+                          {badge.name || badge.Name || t("profile.badge")}
                         </h3>
                         <p className="mb-0 mt-1 text-xs leading-5 text-neutral-600">
-                          {badge.description || badge.Description || "شارة تقديرية للمشاركة في المجتمع."}
+                          {badge.description || badge.Description || t("profile.badgeDescription")}
                         </p>
                         <span
                           className={`mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-bold ${
@@ -827,7 +800,7 @@ export default function Profile() {
                           ) : (
                             <Clock3 size={13} aria-hidden="true" />
                           )}
-                          {earned ? "تم الحصول عليها" : "لم تُكتسب بعد"}
+                          {earned ? t("profile.earned") : t("profile.notEarned")}
                         </span>
                       </div>
                     </div>
@@ -835,12 +808,12 @@ export default function Profile() {
                 );
               })
             ) : (
-              <p className="m-0 text-sm text-neutral-500">لا توجد شارات في الملف حالياً.</p>
+              <p className="m-0 text-sm text-neutral-500">{t("profile.badgesEmpty")}</p>
             )}
           </div>
         </Card>
         <Card className="p-4 sm:p-5">
-          <SectionHeading icon={AlertTriangle} title="الإنذارات" />
+          <SectionHeading icon={AlertTriangle} title={t("profile.warnings")} />
           {profile.warnings.length ? (
             <ul className="m-0 list-none space-y-3 p-0">
               {profile.warnings.map((warning, index) => (
@@ -850,17 +823,17 @@ export default function Profile() {
                 >
                   <div className="flex flex-wrap justify-between gap-2">
                     <strong className="text-sm text-amber-900">
-                      {warning.type || warning.Type || "إنذار"}
+                      {warning.type || warning.Type || t("profile.warning")}
                     </strong>
                     <time className="text-xs text-amber-800">
-                      {formatDate(warning.date || warning.createdAt || warning.CreatedAt)}
+                      {formatDate(warning.date || warning.createdAt || warning.CreatedAt, i18n.language, t)}
                     </time>
                   </div>
                   <p className="mb-0 mt-2 text-sm leading-6 text-amber-900">
                     {warning.description ||
                       warning.reason ||
                       warning.Reason ||
-                      "لا يوجد وصف إضافي."}
+                      t("profile.warningDescriptionEmpty")}
                   </p>
                 </li>
               ))}
@@ -868,20 +841,20 @@ export default function Profile() {
           ) : (
             <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
               <Check size={18} aria-hidden="true" />
-              لا توجد إنذارات مسجلة على حسابك.
+              {t("profile.warningsEmpty")}
             </div>
           )}
         </Card>
 
         <Card className="p-4 sm:p-5">
-          <SectionHeading icon={Plus} title="طلب إضافة مهارة" />
+          <SectionHeading icon={Plus} title={t("profile.skillRequest")} />
           <form onSubmit={submitSkillRequest} className="grid gap-3 sm:grid-cols-[1fr_auto]">
             <FormField
               id="requested-skill-name"
-              label="المهارة التي لم تجدها"
+              label={t("profile.skillRequestName")}
               value={skillRequestName}
               onChange={(event) => setSkillRequestName(event.target.value)}
-              placeholder="مثال: تحليل البيانات"
+              placeholder={t("profile.skillRequestPlaceholder")}
               required
               maxLength={100}
             />
@@ -892,11 +865,11 @@ export default function Profile() {
               disabled={!skillRequestName.trim() || profileMutation.isPending}
               className="self-end"
             >
-              إرسال طلب للإدارة
+              {t("profile.sendToAdministration")}
             </Button>
           </form>
           <p className="mb-3 mt-2 text-xs leading-5 text-neutral-500">
-            سيظهر الطلب هنا بحالة قيد المراجعة بعد إرساله.
+            {t("profile.skillRequestPendingHint")}
           </p>
           {profile.skillRequests.length ? (
             <div className="grid gap-2 sm:grid-cols-2">
@@ -912,7 +885,7 @@ export default function Profile() {
                         {request.name || request.Name}
                       </p>
                       <time className="mt-1 block text-[0.6875rem] text-neutral-500">
-                        {formatDate(request.createdAt || request.CreatedAt)}
+                        {formatDate(request.createdAt || request.CreatedAt, i18n.language, t)}
                       </time>
                     </div>
                     <Chip
@@ -924,21 +897,23 @@ export default function Profile() {
                           : ""
                       }
                     >
-                      {STATUS_LABELS[status] || request.status || status}
+                      {STATUS_LABEL_KEYS[status]
+                        ? t(STATUS_LABEL_KEYS[status])
+                        : request.status || status}
                     </Chip>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <p className="m-0 text-sm text-neutral-500">لا توجد طلبات مهارات سابقة.</p>
+            <p className="m-0 text-sm text-neutral-500">{t("profile.skillRequestsEmpty")}</p>
           )}
         </Card>
 
         <Card id="account-settings" className="scroll-mt-24 p-4 sm:p-5">
-          <SectionHeading icon={Settings} title="إعدادات الحساب" />
+          <SectionHeading icon={Settings} title={t("profile.accountSettings")} />
           <p className="mb-4 mt-0 text-sm leading-6 text-neutral-500">
-            إدارة بيانات الدخول. تغييرات الهاتف وكلمة المرور تعمل محلياً حتى يكتمل عقد API الخاص بها.
+            {t("profile.accountSettingsDescription")}
           </p>
           <form
             onSubmit={submitSettings}
@@ -946,7 +921,7 @@ export default function Profile() {
           >
             <FormField
               id="account-phone"
-              label="رقم الهاتف"
+              label={t("profile.phone")}
               type="tel"
               value={settingsDraft.phoneNumber ?? profile.phoneNumber ?? ""}
               onChange={(event) =>
@@ -959,7 +934,7 @@ export default function Profile() {
             />
             <FormField
               id="account-new-password"
-              label="كلمة مرور جديدة"
+              label={t("profile.newPassword")}
               type="password"
               value={settingsDraft.password}
               onChange={(event) =>
@@ -969,7 +944,7 @@ export default function Profile() {
                 }))
               }
               autoComplete="new-password"
-              placeholder="اتركها فارغة دون تغيير"
+              placeholder={t("profile.passwordUnchangedPlaceholder")}
             />
             <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
               <Button
@@ -979,18 +954,18 @@ export default function Profile() {
                 disabled={profileMutation.isPending}
               >
                 <Save size={15} aria-hidden="true" />
-                حفظ إعدادات الحساب
+                {t("profile.saveAccountSettings")}
               </Button>
               <Button
                 type="button"
                 variant="ghostSoft"
                 size="sm"
                 disabled
-                title="يتطلب حذف الحساب عقد API مخصصاً"
+                title={t("profile.deleteAccountApiRequired")}
                 className="text-error"
               >
                 <Trash2 size={15} aria-hidden="true" />
-                حذف الحساب غير متاح حالياً
+                {t("profile.deleteAccountUnavailable")}
               </Button>
             </div>
           </form>
@@ -998,11 +973,9 @@ export default function Profile() {
       </div>
 
       {dialog?.type === "profile" && (
-        <Dialog
-          title="تعديل الملف الشخصي"
-          onClose={() => setDialog(null)}
-          wide
-        >
+        <Modal onClose={() => setDialog(null)} size="lg">
+          <Modal.Header>{t("profile.editProfile")}</Modal.Header>
+          <Modal.Body>
           <form onSubmit={submitProfile} className="space-y-4">
             <div className="flex flex-col items-center gap-3 sm:flex-row">
               <TeacherAvatar
@@ -1011,7 +984,7 @@ export default function Profile() {
                 className="h-20 w-20 rounded-full object-cover"
               />
               <Input id="profile-image">
-                <Input.Label>الصورة الشخصية</Input.Label>
+                <Input.Label>{t("profile.profileImage")}</Input.Label>
                 <Input.Field
                   type="file"
                   accept="image/*"
@@ -1020,7 +993,7 @@ export default function Profile() {
                     const file = event.target.files?.[0];
                     if (!file) return;
                     if (file.size > 1_000_000) {
-                      setNotice("حجم الصورة يجب ألا يتجاوز 1 ميغابايت.");
+                      setNotice(t("profile.imageTooLarge"));
                       setNoticeIsError(true);
                       event.target.value = "";
                       return;
@@ -1037,7 +1010,7 @@ export default function Profile() {
                       }));
                     };
                     reader.onerror = () => {
-                      setNotice("تعذرت قراءة الصورة المختارة.");
+                      setNotice(t("profile.imageReadError"));
                       setNoticeIsError(true);
                     };
                     reader.readAsDataURL(file);
@@ -1048,7 +1021,7 @@ export default function Profile() {
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 id="profile-full-name"
-                label="الاسم الكامل"
+                label={t("profile.fullName")}
                 value={dialog.draft.fullName}
                 onChange={(event) =>
                   setDialog((current) => ({
@@ -1060,7 +1033,7 @@ export default function Profile() {
                 maxLength={100}
               />
               <Input id="profile-governorate">
-                <Input.Label>المحافظة</Input.Label>
+                <Input.Label>{t("profile.governorate")}</Input.Label>
                 <select
                   value={dialog.draft.governorate}
                   onChange={(event) =>
@@ -1071,7 +1044,7 @@ export default function Profile() {
                   }
                   className="h-12 w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 text-base text-text-main focus:border-primary-600 focus:outline-none"
                 >
-                  <option value="">اختر المحافظة</option>
+                  <option value="">{t("profile.chooseGovernorate")}</option>
                   {PROFILE_GOVERNORATES.map((governorate) => (
                     <option key={governorate.id} value={governorate.name}>
                       {governorate.name}
@@ -1081,7 +1054,7 @@ export default function Profile() {
               </Input>
               <FormField
                 id="profile-address"
-                label="العنوان التفصيلي"
+                label={t("profile.address")}
                 value={dialog.draft.address}
                 onChange={(event) =>
                   setDialog((current) => ({
@@ -1092,7 +1065,7 @@ export default function Profile() {
                 maxLength={160}
               />
               <Input id="profile-bio" className="sm:col-span-2">
-                <Input.Label>نبذة تعريفية</Input.Label>
+                <Input.Label>{t("profile.bio")}</Input.Label>
                 <textarea
                   value={dialog.draft.bio}
                   onChange={(event) =>
@@ -1109,7 +1082,7 @@ export default function Profile() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setDialog(null)}>
-                إلغاء
+                {t("common.cancel")}
               </Button>
               <Button
                 type="submit"
@@ -1118,29 +1091,31 @@ export default function Profile() {
                 disabled={profileMutation.isPending || !dialog.draft.fullName.trim()}
               >
                 <Save size={15} aria-hidden="true" />
-                حفظ التغييرات
+                {t("profile.saveChanges")}
               </Button>
             </div>
           </form>
-        </Dialog>
+          </Modal.Body>
+        </Modal>
       )}
 
       {(dialog?.type === "add-skill" || dialog?.type === "edit-skill") && skillDraft && (
-        <Dialog
-          title={dialog.type === "add-skill" ? "إضافة مهارة" : "تعديل المهارة"}
-          onClose={() => setDialog(null)}
-        >
+        <Modal onClose={() => setDialog(null)} size="md">
+          <Modal.Header>
+            {dialog.type === "add-skill" ? t("profile.skillAddTitle") : t("profile.skillEditTitle")}
+          </Modal.Header>
+          <Modal.Body>
           <form onSubmit={submitSkill} className="space-y-4">
             <Input id="skill-kind">
-              <Input.Label>نوع القائمة</Input.Label>
+              <Input.Label>{t("profile.listType")}</Input.Label>
               <div className="rounded-xl bg-primary-50 px-3 py-2.5 text-sm font-bold text-primary-800">
                 {skillDraft.type === "OFFER"
-                  ? "مهارات أستطيع تدريسها"
-                  : "مهارات أريد تعلّمها"}
+                  ? t("profile.offerSkills")
+                  : t("profile.seekSkills")}
               </div>
             </Input>
             <Input id="skill-catalog">
-              <Input.Label>المهارة</Input.Label>
+              <Input.Label>{t("profile.skill")}</Input.Label>
               <select
                 value={skillDraft.skillId}
                 disabled={dialog.type === "edit-skill"}
@@ -1153,7 +1128,7 @@ export default function Profile() {
                 required
                 className="h-12 w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 text-base text-text-main focus:border-primary-600 focus:outline-none disabled:bg-neutral-100"
               >
-                <option value="">اختر من المهارات المتاحة</option>
+                <option value="">{t("profile.chooseSkill")}</option>
                 {PROFILE_SKILL_CATALOG.map((skill) => (
                   <option key={skill.id} value={skill.id}>
                     {skill.name}
@@ -1162,7 +1137,7 @@ export default function Profile() {
               </select>
             </Input>
             <Input id="skill-experience">
-              <Input.Label>مستوى الخبرة</Input.Label>
+              <Input.Label>{t("profile.experienceLevelLabel")}</Input.Label>
               <select
                 value={skillDraft.experienceLevel}
                 onChange={(event) =>
@@ -1174,15 +1149,15 @@ export default function Profile() {
                 required
                 className="h-12 w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 text-base text-text-main focus:border-primary-600 focus:outline-none"
               >
-                <option value="">اختر المستوى</option>
-                {Object.entries({
-                  1: "مبتدئ",
-                  2: "متوسط",
-                  3: "متقدم",
-                  4: "خبير",
-                }).map(([value, label]) => (
+                <option value="">{t("profile.chooseLevel")}</option>
+                {[
+                  ["1", "profile.experience.beginner"],
+                  ["2", "profile.experience.intermediate"],
+                  ["3", "profile.experience.advanced"],
+                  ["4", "profile.experience.expert"],
+                ].map(([value, key]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(key)}
                   </option>
                 ))}
               </select>
@@ -1190,7 +1165,7 @@ export default function Profile() {
             {skillDraft.type === "OFFER" && (
               <FormField
                 id="skill-hourly-rate"
-                label="سعر الساعة (SYP)"
+                label={t("profile.hourlyPrice")}
                 type="number"
                 min="1"
                 value={skillDraft.hourlyRate}
@@ -1205,7 +1180,7 @@ export default function Profile() {
             )}
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setDialog(null)}>
-                إلغاء
+                {t("common.cancel")}
               </Button>
               <Button
                 type="submit"
@@ -1213,18 +1188,21 @@ export default function Profile() {
                 size="sm"
                 disabled={profileMutation.isPending}
               >
-                حفظ المهارة
+                {t("profile.saveSkill")}
               </Button>
             </div>
           </form>
-        </Dialog>
+          </Modal.Body>
+        </Modal>
       )}
 
       {dialog?.type === "languages" && (
-        <Dialog title="إدارة اللغات" onClose={() => setDialog(null)}>
+        <Modal onClose={() => setDialog(null)} size="md">
+          <Modal.Header>{t("profile.manageLanguagesTitle")}</Modal.Header>
+          <Modal.Body>
           <form onSubmit={submitLanguages} className="space-y-5">
             <p className="m-0 text-sm leading-6 text-neutral-600">
-              اختر اللغات من القائمة المعتمدة فقط.
+              {t("profile.chooseApprovedLanguages")}
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               {PROFILE_LANGUAGES.map((language) => {
@@ -1256,18 +1234,21 @@ export default function Profile() {
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setDialog(null)}>
-                إلغاء
+                {t("common.cancel")}
               </Button>
               <Button type="submit" variant="primary" size="sm">
-                حفظ اللغات
+                {t("profile.saveLanguages")}
               </Button>
             </div>
           </form>
-        </Dialog>
+          </Modal.Body>
+        </Modal>
       )}
 
       {dialog?.type === "social" && (
-        <Dialog title="روابط التواصل" onClose={() => setDialog(null)} wide>
+        <Modal onClose={() => setDialog(null)} size="lg">
+          <Modal.Header>{t("profile.socialLinksTitle")}</Modal.Header>
+          <Modal.Body>
           <form onSubmit={submitSocialLinks} className="space-y-4">
             {dialog.links.map((link, index) => (
               <div
@@ -1275,7 +1256,7 @@ export default function Profile() {
                 className="grid items-end gap-3 rounded-xl border border-neutral-200 p-3 sm:grid-cols-[minmax(8rem,0.6fr)_1fr_auto]"
               >
                 <Input id={`social-platform-${index}`}>
-                  <Input.Label>المنصة</Input.Label>
+                  <Input.Label>{t("profile.platform")}</Input.Label>
                   <select
                     value={link.platform}
                     onChange={(event) =>
@@ -1299,7 +1280,7 @@ export default function Profile() {
                 </Input>
                 <FormField
                   id={`social-url-${index}`}
-                  label="الرابط"
+                  label={t("profile.url")}
                   type="url"
                   value={link.url}
                   onChange={(event) =>
@@ -1318,7 +1299,7 @@ export default function Profile() {
                   type="button"
                   variant="ghostSoft"
                   size="icon"
-                  aria-label="حذف الرابط"
+                  aria-label={t("profile.deleteLink")}
                   onClick={() =>
                     setDialog((current) => ({
                       ...current,
@@ -1343,18 +1324,19 @@ export default function Profile() {
               }
             >
               <Plus size={15} aria-hidden="true" />
-              إضافة رابط
+              {t("profile.addLink")}
             </Button>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setDialog(null)}>
-                إلغاء
+                {t("common.cancel")}
               </Button>
               <Button type="submit" variant="primary" size="sm">
-                حفظ الروابط
+                {t("profile.saveLinks")}
               </Button>
             </div>
           </form>
-        </Dialog>
+          </Modal.Body>
+        </Modal>
       )}
     </main>
   );

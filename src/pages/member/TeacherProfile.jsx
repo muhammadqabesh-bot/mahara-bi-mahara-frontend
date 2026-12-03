@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Link2, MapPin, Medal, Star } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Button from "../../components/ui/Button";
 import Chip from "../../components/ui/Chip";
 import TeacherAvatar from "../../components/ui/TeacherAvatar";
@@ -12,33 +13,32 @@ import {
 import { createConnectionRequest } from "../../api/requests.api";
 import { getToken } from "../../utils/storage";
 
-const EXPERIENCE_LEVEL_LABELS = {
-  BEGINNER: "مبتدئ",
-  INTERMEDIATE: "متوسط",
-  ADVANCED: "متقدم",
-  EXPERT: "خبير",
-  1: "مبتدئ",
-  2: "متوسط",
-  3: "متقدم",
-  4: "خبير",
-};
-
-function formatExperienceLevel(level) {
-  return EXPERIENCE_LEVEL_LABELS[level] || level || "غير محدد";
+function formatExperienceLevel(level, t) {
+  const keys = {
+    BEGINNER: "teacherProfile.experience.beginner",
+    INTERMEDIATE: "teacherProfile.experience.intermediate",
+    ADVANCED: "teacherProfile.experience.advanced",
+    EXPERT: "teacherProfile.experience.expert",
+    1: "teacherProfile.experience.beginner",
+    2: "teacherProfile.experience.intermediate",
+    3: "teacherProfile.experience.advanced",
+    4: "teacherProfile.experience.expert",
+  };
+  return keys[level] ? t(keys[level]) : level || t("common.notSpecified");
 }
 
-function formatRating(rating) {
+function formatRating(rating, t) {
   return rating === null || rating === undefined || Number(rating) === 0
-    ? "جديد"
+    ? t("teacherProfile.newRating")
     : Number(rating).toFixed(1);
 }
 
-function formatHourlyRate(rate) {
-  if (rate === null || rate === undefined || rate === "") return "السعر غير محدد";
+function formatHourlyRate(rate, t) {
+  if (rate === null || rate === undefined || rate === "") return t("teacherProfile.priceNotSpecified");
   const amount = Number(rate);
   return Number.isFinite(amount)
-    ? `${amount.toLocaleString("en-US")} ل.س للساعة`
-    : `${rate} ل.س للساعة`;
+    ? t("teacherProfile.pricePerHour", { amount: amount.toLocaleString("en-US") })
+    : t("teacherProfile.pricePerHour", { amount: rate });
 }
 
 function getSocialLinks(socialLinks) {
@@ -73,36 +73,36 @@ function getSocialIcon() {
   return Link2;
 }
 
-function formatReviewDate(value) {
-  if (!value) return "تاريخ غير محدد";
+function formatReviewDate(value, language, t) {
+  if (!value) return t("teacherProfile.dateUnknown");
   const date = new Date(value);
   return Number.isNaN(date.getTime())
-    ? "تاريخ غير محدد"
-    : date.toLocaleDateString("ar-SY", {
+    ? t("teacherProfile.dateUnknown")
+    : date.toLocaleDateString(language === "en" ? "en-US" : "ar-SY", {
         year: "numeric",
         month: "long",
         day: "numeric",
       });
 }
 
-function LoadingState() {
+function LoadingState({ t }) {
   return (
     <p
       role="status"
       className="m-0 rounded-2xl border border-neutral-200 bg-white p-5 text-sm text-neutral-600"
     >
-      جار تحميل الملف الشخصي...
+      {t("teacherProfile.loadingProfile")}
     </p>
   );
 }
 
-function ErrorState({ error }) {
+function ErrorState({ error, t }) {
   return (
     <p
       role="alert"
       className="m-0 rounded-2xl border border-error/20 bg-white p-5 text-sm text-error"
     >
-      {error?.message || "تعذر تحميل بيانات المدرّس."}
+      {error?.message || t("teacherProfile.loadError")}
     </p>
   );
 }
@@ -131,6 +131,7 @@ function ProfileStat({ icon: Icon, value, label, detail }) {
 }
 
 export default function TeacherProfile() {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -156,19 +157,19 @@ export default function TeacherProfile() {
   });
 
   if (!id) {
-    return <main className="mx-auto max-w-[52rem] px-4 py-8"><ErrorState error={new Error("معرّف المدرّس غير صالح.")} /></main>;
+    return     <main className="mx-auto max-w-[52rem] px-4 py-8" dir={i18n.dir()}><ErrorState error={new Error(t("teacherProfile.invalidId"))} t={t} /></main>;
   }
   if (teacherQuery.isLoading) {
     return (
-      <main className="mx-auto max-w-[52rem] space-y-4 px-4 py-8" dir="rtl">
-        <LoadingState />
+      <main className="mx-auto max-w-[52rem] space-y-4 px-4 py-8" dir={i18n.dir()}>
+        <LoadingState t={t} />
       </main>
     );
   }
   if (teacherQuery.isError) {
     return (
-      <main className="mx-auto max-w-[52rem] space-y-4 px-4 py-8" dir="rtl">
-        <ErrorState error={teacherQuery.error} />
+      <main className="mx-auto max-w-[52rem] space-y-4 px-4 py-8" dir={i18n.dir()}>
+        <ErrorState error={teacherQuery.error} t={t} />
       </main>
     );
   }
@@ -203,7 +204,7 @@ export default function TeacherProfile() {
   return (
     <main
       className="min-h-[calc(100dvh-76px)] bg-neutral-50 px-4 py-8 sm:px-7 lg:px-10"
-      dir="rtl"
+      dir={i18n.dir()}
     >
       <div className="mx-auto max-w-[52rem] space-y-5">
         <section className="flex flex-col items-center gap-4 rounded-[1.125rem] bg-white p-5 text-center sm:flex-row sm:items-center sm:gap-5 sm:p-7 sm:text-right">
@@ -216,24 +217,24 @@ export default function TeacherProfile() {
             {badges.length > 0 && (
               <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-accent-50 px-2.5 py-1 text-[0.6875rem] font-bold text-accent-700">
                 <Medal size={13} aria-hidden="true" />
-                {badges[0].name || "خبير في المجتمع"}
+                {badges[0].name || t("teacherProfile.communityExpert")}
               </span>
             )}
             <h1 className="m-0 flex items-center justify-center gap-1.5 text-xl font-extrabold text-primary-800 sm:justify-start sm:text-2xl">
-              {teacher?.fullName || "مدرّس"}
+              {teacher?.fullName || t("teacherProfile.teacher")}
               {badges.length > 0 && (
                 <BadgeCheck
                   size={19}
                   className="shrink-0 fill-sky-100 text-sky-600"
-                  title={badges[0].name || "مدرّس موثّق"}
-                  aria-label={badges[0].name || "مدرّس موثّق"}
+                  title={badges[0].name || t("teacherProfile.verifiedTeacher")}
+                  aria-label={badges[0].name || t("teacherProfile.verifiedTeacher")}
                 />
               )}
             </h1>
             <p className="mb-0 mt-2 text-sm leading-relaxed text-primary-400">
               {skills.length
                 ? skills.map((skill) => skill.skillName).filter(Boolean).join(" · ")
-                : "لم يضف المدرّس مهاراته بعد"}
+                : t("teacherProfile.skillsEmpty")}
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
               {socialLinks.map((social, index) => {
@@ -244,7 +245,7 @@ export default function TeacherProfile() {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={social.label || "رابط اجتماعي"}
+                    aria-label={social.label || t("teacherProfile.socialLink")}
                     title={social.label}
                     className="grid h-9 w-9 place-items-center rounded-full bg-primary-50 text-primary-700 transition-colors hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary-600"
                   >
@@ -257,36 +258,36 @@ export default function TeacherProfile() {
         </section>
 
         <section
-          aria-label="إحصائيات المدرّس"
+          aria-label={t("teacherProfile.statsAria")}
           className="grid grid-cols-1 gap-4 rounded-[1.125rem] border border-neutral-200 bg-white px-4 py-5 sm:grid-cols-3 sm:gap-2 sm:px-6"
         >
           <ProfileStat
             icon={Star}
-            value={formatRating(averageRating)}
-            label="التقييم"
-            detail={reviewCount ? `(${reviewCount} تقييم)` : ""}
+            value={formatRating(averageRating, t)}
+            label={t("teacherProfile.rating")}
+            detail={reviewCount ? `(${t("common.ratingCount", { count: reviewCount })})` : ""}
           />
           <ProfileStat
             icon={Medal}
             value={badges.length}
-            label="الشارات"
+            label={t("teacherProfile.badges")}
           />
           <ProfileStat
             icon={MapPin}
-            value={teacher?.governorate || "غير محددة"}
-            label="المدينة"
+            value={teacher?.governorate || t("teacherProfile.cityUnknown")}
+            label={t("teacherProfile.city")}
           />
         </section>
 
         <section className="rounded-[1.125rem] border border-neutral-200 bg-white p-5 sm:p-6">
           <h2 className="m-0 text-base font-extrabold text-primary-800">
-            نبذة عن المدرّس
+            {t("teacherProfile.bioTitle")}
           </h2>
           <p className="mb-0 mt-3 whitespace-pre-line text-sm leading-7 text-neutral-600">
-            {teacher?.bio || "لم يضف المدرّس نبذة تعريفية بعد."}
+            {teacher?.bio || t("teacherProfile.bioEmpty")}
           </p>
           <div className="mt-5 border-t border-neutral-100 pt-4">
-            <h3 className="m-0 text-sm font-bold text-primary-800">اللغات</h3>
+            <h3 className="m-0 text-sm font-bold text-primary-800">{t("teacherProfile.languages")}</h3>
             {languages.length ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 {languages.map((language, index) => (
@@ -297,7 +298,7 @@ export default function TeacherProfile() {
               </div>
             ) : (
               <p className="mb-0 mt-2 text-xs text-neutral-500">
-                لا توجد لغات مضافة للملف بعد.
+                {t("teacherProfile.languagesEmpty")}
               </p>
             )}
           </div>
@@ -305,7 +306,7 @@ export default function TeacherProfile() {
 
         <section className="rounded-[1.125rem] border border-neutral-200 bg-white p-4 sm:p-5">
           <h2 className="m-0 mb-4 text-base font-extrabold text-primary-800">
-            المهارات والأسعار
+            {t("teacherProfile.skillsAndPrices")}
           </h2>
           {skills.length ? (
             <div className="space-y-3">
@@ -331,10 +332,10 @@ export default function TeacherProfile() {
                     />
                     <span className="min-w-0">
                       <span className="block text-sm font-bold text-neutral-800">
-                        {skill.skillName} ({formatExperienceLevel(skill.experienceLevel)})
+                        {skill.skillName} ({formatExperienceLevel(skill.experienceLevel, t)})
                       </span>
                       <span className="mt-1 block text-xs text-neutral-500">
-                        {formatHourlyRate(skill.hourlyRate)}
+                        {formatHourlyRate(skill.hourlyRate, t)}
                       </span>
                     </span>
                     {selected && (
@@ -346,7 +347,7 @@ export default function TeacherProfile() {
             </div>
           ) : (
             <p className="m-0 text-sm text-neutral-500">
-              لا توجد مهارات متاحة لاختيارها.
+              {t("teacherProfile.skillsUnavailable")}
             </p>
           )}
           <div className="mt-5 flex flex-col items-center">
@@ -360,12 +361,12 @@ export default function TeacherProfile() {
               title={
                 selectedSkill
                   ? undefined
-                  : "اختر مهارة أولاً لإرسال طلب التواصل"
+                  : t("teacherProfile.selectSkill")
               }
             >
               {requestMutation.isPending
-                ? "جار الإرسال..."
-                : "إرسال طلب تواصل"}
+                ? t("teacherProfile.sending")
+                : t("teacherProfile.sendRequest")}
             </Button>
             {requestMutation.isSuccess && (
               <p
@@ -374,7 +375,7 @@ export default function TeacherProfile() {
               >
                 {typeof requestMutation.data?.message === "string"
                   ? requestMutation.data.message
-                  : "تم إرسال طلب التواصل بنجاح، بانتظار موافقة المدرّس"}
+                  : t("teacherProfile.requestSuccess")}
               </p>
             )}
             {requestMutation.isError && (
@@ -386,9 +387,9 @@ export default function TeacherProfile() {
               </p>
             )}
             <p className="mb-0 mt-3 text-center text-xs leading-5 text-neutral-500">
-              راجع السعر قبل الإرسال.
+              {t("teacherProfile.priceReminder")}
               <br />
-              لن يتم حجز رصيد عند طلب التواصل.
+              {t("teacherProfile.noBalanceHold")}
             </p>
           </div>
         </section>
@@ -396,11 +397,11 @@ export default function TeacherProfile() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="m-0 text-base font-extrabold text-primary-800">
-              تقييمات وآراء الطلاب
+              {t("teacherProfile.reviewsTitle")}
             </h2>
             <p className="m-0 text-sm font-semibold text-neutral-600">
-              {formatRating(averageRating)}
-              {reviewCount ? ` · ${reviewCount} تقييم` : ""}
+              {formatRating(averageRating, t)}
+              {reviewCount ? ` · ${t("common.ratingCount", { count: reviewCount })}` : ""}
             </p>
           </div>
           {reviewsQuery.isError ? (
@@ -408,18 +409,18 @@ export default function TeacherProfile() {
               role="alert"
               className="m-0 rounded-2xl border border-error/20 bg-white p-5 text-sm text-error"
             >
-              {reviewsQuery.error.message || "تعذر تحميل التقييمات."}
+              {reviewsQuery.error.message || t("teacherProfile.reviewsLoadError")}
             </p>
           ) : reviewsQuery.isLoading ? (
             <p
               role="status"
               className="m-0 rounded-2xl border border-neutral-200 bg-white p-5 text-sm text-neutral-600"
             >
-              جار تحميل التقييمات...
+              {t("teacherProfile.loadingReviews")}
             </p>
           ) : reviews.length === 0 ? (
             <p className="m-0 rounded-2xl border border-neutral-200 bg-white p-6 text-center text-sm text-neutral-600">
-              لا توجد تقييمات لهذا المدرّس بعد.
+              {t("teacherProfile.reviewsEmpty")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -437,18 +438,18 @@ export default function TeacherProfile() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="m-0 truncate text-sm font-bold text-neutral-800">
-                          {review.reviewer?.fullName || "طالب"}
+                          {review.reviewer?.fullName || t("teacherProfile.student")}
                         </h3>
                         <time
                           dateTime={review.createdAt || undefined}
                           className="text-xs text-neutral-500"
                         >
-                          {formatReviewDate(review.createdAt)}
+                          {formatReviewDate(review.createdAt, i18n.language, t)}
                         </time>
                       </div>
                       <div
                         className="mt-1 flex items-center gap-0.5"
-                        aria-label={`التقييم ${review.rating} من 5`}
+                        aria-label={t("teacherProfile.ratingAria", { rating: review.rating })}
                       >
                         {Array.from({ length: 5 }, (_, starIndex) => (
                           <Star
