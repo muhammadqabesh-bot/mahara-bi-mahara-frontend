@@ -49,6 +49,7 @@ export default function Requests() {
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [contactsByRequestId, setContactsByRequestId] = useState({});
 
   const activeStatus = CONNECT_REQUEST_STATUS_FILTERS.includes(status)
     ? status
@@ -135,13 +136,19 @@ export default function Requests() {
 
   const acceptRequest = async (request) => {
     try {
-      await respondMutation.mutateAsync({
+      const response = await respondMutation.mutateAsync({
         id: request.id,
         action: "Accept",
       });
+      if (response?.contacts) {
+        setContactsByRequestId((current) => ({
+          ...current,
+          [String(request.id)]: response.contacts,
+        }));
+      }
       setFeedback({
         type: "success",
-        message: t("requests.acceptedFeedback"),
+        message: response?.message || t("requests.acceptedFeedback"),
       });
     } catch (error) {
       showError(error);
@@ -269,7 +276,9 @@ export default function Requests() {
                 key={request.id}
                 request={request}
                 direction={direction}
-                actionPending={pendingAction}
+                contacts={
+                  contactsByRequestId[String(request.id)] ?? request.contacts
+                }
                 actionPending={pendingAction}
                 onAccept={acceptRequest}
                 onReject={(selected) => confirmAction(selected, "reject")}

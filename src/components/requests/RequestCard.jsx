@@ -1,5 +1,17 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, CalendarPlus, CircleDollarSign, Link2, XCircle } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  Check,
+  CircleDollarSign,
+  Copy,
+  Link2,
+  MessageCircle,
+  Phone,
+  Send,
+  XCircle,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
@@ -38,6 +50,7 @@ function formatRequestDate(value, language) {
 export default function RequestCard({
   request,
   direction,
+  contacts,
   onAccept,
   onReject,
   onCancel,
@@ -46,6 +59,8 @@ export default function RequestCard({
   actionPending = false,
 }) {
   const { t, i18n } = useTranslation();
+  const [copiedUrl, setCopiedUrl] = useState("");
+  const [copyError, setCopyError] = useState("");
   const normalizedStatus =
     normalizeConnectRequestStatus(request.status) ??
     Object.keys(STATUS_KEYS).find((key) => STATUS_KEYS[key] === request.statusKey);
@@ -67,6 +82,44 @@ export default function RequestCard({
             ? "requests.sentProgressHint"
             : null
       : null;
+  const requestContacts = contacts ?? request.contacts;
+  const hasContactsResponse =
+    requestContacts !== undefined && requestContacts !== null;
+  const otherPartyContacts =
+    direction === "received"
+      ? requestContacts?.learner
+      : requestContacts?.teacher;
+  const contactLinks = (Array.isArray(otherPartyContacts) ? otherPartyContacts : [])
+    .map((link) => {
+      const url = link?.url ?? link?.value ?? link?.link ?? "";
+      const platform = link?.platform ?? link?.name ?? link?.type ?? "";
+      try {
+        const parsedUrl = new URL(url);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) return null;
+      } catch {
+        return null;
+      }
+      return { url, platform: String(platform).trim() };
+    })
+    .filter(Boolean);
+
+  const copyContact = async (url) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedUrl(url);
+      setCopyError("");
+    } catch {
+      setCopyError(t("requests.copyContactError"));
+    }
+  };
+
+  const getContactIcon = (platform) => {
+    const normalized = platform.toLowerCase();
+    if (normalized.includes("telegram")) return Send;
+    if (normalized.includes("whatsapp")) return Phone;
+    if (normalized.includes("linkedin")) return Link2;
+    return MessageCircle;
+  };
 
   return (
     <Card className="flex h-full flex-col overflow-hidden bg-white p-4 sm:p-5">
@@ -155,6 +208,69 @@ export default function RequestCard({
         <p className="mb-0 mt-3 text-xs font-semibold leading-5 text-primary-700">
           {t(statusMessageKey)}
         </p>
+      )}
+      {statusKey === "accepted" && hasContactsResponse && (
+        <section
+          aria-label={t("requests.contactLinksTitle")}
+          className="mt-4 rounded-xl border border-primary-100 bg-primary-50/60 p-3"
+        >
+          <h3 className="m-0 text-sm font-bold text-primary-800">
+            {t("requests.contactLinksTitle")}
+          </h3>
+          {contactLinks.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {contactLinks.map(({ url, platform }, index) => {
+                const ContactIcon = getContactIcon(platform);
+                return (
+                  <div
+                    key={`${url}-${index}`}
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border border-primary-200 bg-white p-1"
+                  >
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-9 min-w-0 items-center gap-2 rounded-full px-3 text-xs font-bold text-primary-800 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-600"
+                    >
+                      <ContactIcon size={15} aria-hidden="true" />
+                      <span className="truncate">
+                        {platform || t("requests.contactPlatform")}
+                      </span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => copyContact(url)}
+                      aria-label={t("requests.copyContact", {
+                        platform: platform || t("requests.contactPlatform"),
+                      })}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-primary-700 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary-600"
+                    >
+                      {copiedUrl === url ? (
+                        <Check size={14} aria-hidden="true" />
+                      ) : (
+                        <Copy size={14} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="mb-0 mt-2 text-xs leading-5 text-neutral-600">
+              {t("requests.noContactLinks")}
+            </p>
+          )}
+          {copiedUrl && (
+            <p role="status" className="mb-0 mt-2 text-xs font-semibold text-emerald-800">
+              {t("requests.contactCopied")}
+            </p>
+          )}
+          {copyError && (
+            <p role="alert" className="mb-0 mt-2 text-xs font-semibold text-rose-800">
+              {copyError}
+            </p>
+          )}
+        </section>
       )}
 
       <div className="mt-auto flex flex-wrap gap-2 pt-4">

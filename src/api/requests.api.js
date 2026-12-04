@@ -300,10 +300,25 @@ export async function respondToConnectRequest(id, action) {
   if (!["Accept", "Reject", "Cancel"].includes(action)) {
     throw new Error("A valid connect request action is required.");
   }
-  return unwrapResponse(
+  const response = unwrapResponse(
     await apiClient(CONNECT_REQUEST_RESPOND_PATH(id), {
       method: "PATCH",
       body: { action },
     }),
   );
+  if (!response || typeof response !== "object") return response;
+
+  return {
+    ...response,
+    ...(response.contacts && {
+      contacts: {
+        learner: Array.isArray(response.contacts.learner)
+          ? response.contacts.learner
+          : [],
+        teacher: Array.isArray(response.contacts.teacher)
+          ? response.contacts.teacher
+          : [],
+      },
+    }),
+  };
 }
