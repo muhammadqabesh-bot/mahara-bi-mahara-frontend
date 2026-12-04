@@ -26,6 +26,26 @@ export const STATUS_COPY = {
   },
 };
 
+export const BOOKING_STATUSES = [
+  { id: "pending", labelKey: "bookings.status.pending", countKey: "pending" },
+  { id: "upcoming", labelKey: "bookings.status.accepted", countKey: "upcoming" },
+  {
+    id: "awaiting_completion",
+    labelKey: "bookings.status.needsConfirmation",
+    countKey: "awaitingCompletion",
+  },
+  {
+    id: "completed",
+    labelKey: "bookings.status.completed",
+    countKey: "completed",
+  },
+  {
+    id: "disputed_or_cancelled",
+    labelKey: "bookings.status.disputedCancelled",
+    countKey: "disputedOrCancelled",
+  },
+];
+
 export const DISPUTE_REASONS = [
   "bookings.disputeReasons.noShow",
   "bookings.disputeReasons.incomplete",
@@ -65,4 +85,25 @@ export function getRoleName(role, t) {
   return role === "teacher"
     ? t("bookings.teacherRole")
     : t("bookings.learnerRole");
+}
+
+export function hasLessonReachedCompletion(booking) {
+  if (
+    booking.lessonStatus === "Confirmed" ||
+    booking.status === "needs_confirmation"
+  ) {
+    return true;
+  }
+  if (booking.status !== "accepted") return false;
+  if (booking.canConfirmCompletion === true) return true;
+
+  const lessonTime = new Date(booking.startsAt).getTime();
+  return Number.isFinite(lessonTime) && lessonTime <= Date.now();
+}
+
+export function canConfirmLessonCompletion(booking) {
+  if (!hasLessonReachedCompletion(booking)) return false;
+  return booking.role === "teacher"
+    ? !booking.teacherConfirmed
+    : !booking.learnerConfirmed;
 }

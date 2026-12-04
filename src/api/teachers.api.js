@@ -1,14 +1,16 @@
+import { ExperienceLevel } from "../constants/enums";
+
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const SEARCH_TEACHERS_ENDPOINT = "/teachers";
 const EXPERIENCE_LEVEL_VALUES = {
-  BEGINNER: "1",
-  INTERMEDIATE: "2",
-  ADVANCED: "3",
-  EXPERT: "4",
-  مبتدئ: "1",
-  متوسط: "2",
-  متقدم: "3",
-  خبير: "4",
+  BEGINNER: String(ExperienceLevel.Beginner),
+  INTERMEDIATE: String(ExperienceLevel.Intermediate),
+  ADVANCED: String(ExperienceLevel.Advanced),
+  EXPERT: String(ExperienceLevel.Expert),
+  مبتدئ: String(ExperienceLevel.Beginner),
+  متوسط: String(ExperienceLevel.Intermediate),
+  متقدم: String(ExperienceLevel.Advanced),
+  خبير: String(ExperienceLevel.Expert),
 };
 
 function normalizeExperienceLevel(value) {

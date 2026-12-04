@@ -1,4 +1,5 @@
 import Button from "./Button";
+import { useTranslation } from "react-i18next";
 
 function getVisiblePages(page, totalPages) {
   const start = Math.max(1, Math.min(page - 2, totalPages - 4));
@@ -12,15 +13,16 @@ export default function Pagination({
   onPageChange,
   disabled = false,
 }) {
+  const { t, i18n } = useTranslation();
   if (!totalPages || totalPages <= 1) return null;
 
   const pages = getVisiblePages(page, totalPages);
 
   return (
     <nav
-      aria-label="التنقل بين صفحات النتائج"
+      aria-label={t("common.pagination.navigation")}
       className="flex flex-wrap items-center justify-center gap-2"
-      dir="rtl"
+      dir={i18n.dir()}
     >
       <Button
         type="button"
@@ -30,7 +32,7 @@ export default function Pagination({
         onClick={() => onPageChange(page - 1)}
         className="min-w-0 px-3"
       >
-        السابق
+        {t("common.pagination.previous")}
       </Button>
       {pages[0] > 1 && (
         <>
@@ -39,6 +41,7 @@ export default function Pagination({
             currentPage={page}
             disabled={disabled}
             onPageChange={onPageChange}
+            pageLabel={t("common.pagination.page", { page: 1 })}
           />
           {pages[0] > 2 && <span className="px-1 text-neutral-500">…</span>}
         </>
@@ -50,6 +53,7 @@ export default function Pagination({
           currentPage={page}
           disabled={disabled}
           onPageChange={onPageChange}
+          pageLabel={t("common.pagination.page", { page: pageNumber })}
         />
       ))}
       {pages.at(-1) < totalPages && (
@@ -62,6 +66,7 @@ export default function Pagination({
             currentPage={page}
             disabled={disabled}
             onPageChange={onPageChange}
+            pageLabel={t("common.pagination.page", { page: totalPages })}
           />
         </>
       )}
@@ -73,20 +78,20 @@ export default function Pagination({
         onClick={() => onPageChange(page + 1)}
         className="min-w-0 px-3"
       >
-        التالي
+        {t("common.pagination.next")}
       </Button>
     </nav>
   );
 }
 
-function PageButton({ pageNumber, currentPage, disabled, onPageChange }) {
+function PageButton({ pageNumber, currentPage, disabled, onPageChange, pageLabel }) {
   const isCurrent = pageNumber === currentPage;
   return (
     <Button
       type="button"
       variant={isCurrent ? "primary" : "outline"}
       size="xsm"
-      aria-label={`الصفحة ${pageNumber}`}
+      aria-label={pageLabel}
       aria-current={isCurrent ? "page" : undefined}
       disabled={disabled}
       onClick={() => onPageChange(pageNumber)}

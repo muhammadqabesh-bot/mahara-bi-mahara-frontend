@@ -4,11 +4,14 @@ import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import TeacherAvatar from "../ui/TeacherAvatar";
 import { Confirmations, StatusBadge } from "./BookingStatus";
+import { useLesson } from "../../hooks/useLessons";
 import {
+  canConfirmLessonCompletion,
   formatLessonDate,
   formatMoney,
   getHoursRemaining,
   getRoleName,
+  hasLessonReachedCompletion,
 } from "./bookingUtils";
 
 export default function LessonDetailsModal({
@@ -18,8 +21,13 @@ export default function LessonDetailsModal({
   onTopUp,
   onAction,
   onDispute,
+  onCancelLesson,
+  onReschedule,
+  actionError,
+  isActionPending = false,
 }) {
   const { t, i18n } = useTranslation();
+  const lessonQuery = useLesson(booking?.id);
   if (insufficientBalance) {
     const { cost, available, missing } = insufficientBalance;
     return (
@@ -65,35 +73,67 @@ export default function LessonDetailsModal({
   }
 
   if (!booking) return null;
+  const lesson = lessonQuery.data
+    ? { ...booking, ...lessonQuery.data, role: booking.role }
+    : booking;
+  const showConfirmations = hasLessonReachedCompletion(lesson);
+  const canConfirmCompletion = canConfirmLessonCompletion(lesson);
+  const myConfirmation =
+    lesson.role === "teacher"
+      ? lesson.teacherConfirmed
+      : lesson.learnerConfirmed;
+  const otherConfirmation =
+    lesson.role === "teacher"
+      ? lesson.learnerConfirmed
+      : lesson.teacherConfirmed;
 
   return (
     <Modal onClose={onClose} size="lg">
       <Modal.Header>{t("bookings.lessonDetailsTitle")}</Modal.Header>
       <Modal.Body>
         <div className="space-y-4">
+          {lessonQuery.isError && (
+            <p role="alert" className="m-0 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {t("bookings.detailsUnavailable", { message: lessonQuery.error.message })}
+            </p>
+          )}
+          {actionError && (
+            <p role="alert" className="m-0 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">
+              {actionError}
+            </p>
+          )}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="m-0 text-xs font-semibold text-primary-600">
-                {getRoleName(booking.role, t)}
+                {getRoleName(lesson.role, t)}
               </p>
               <h3 className="mb-0 mt-1 text-xl font-extrabold text-primary-800">
-                {booking.skillName}
+                {lesson.skillName}
               </h3>
             </div>
-            <StatusBadge status={booking.status} />
+            <StatusBadge status={lesson.status} />
           </div>
+          {lesson.status === "pending" && (
+            <p className="m-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-900">
+              {t(
+                lesson.role === "teacher"
+                  ? "bookings.status.pendingTeacherDetail"
+                  : "bookings.status.pendingDetail",
+              )}
+            </p>
+          )}
           <div className="flex items-center gap-3 rounded-xl bg-neutral-50 p-3">
             <TeacherAvatar
-              src={booking.otherImage}
-              name={booking.otherName}
+              src={lesson.otherImage}
+              name={lesson.otherName}
               className="h-12 w-12 rounded-full object-cover"
             />
             <div>
               <p className="m-0 text-xs text-neutral-500">
-                {booking.role === "teacher" ? t("bookings.learner") : t("bookings.teacher")}
+                {lesson.role === "teacher" ? t("bookings.learner") : t("bookings.teacher")}
               </p>
               <p className="mb-0 mt-1 text-sm font-bold text-neutral-800">
-                {booking.otherName}
+                {lesson.otherName}
               </p>
             </div>
           </div>
@@ -101,64 +141,67 @@ export default function LessonDetailsModal({
             <div className="rounded-xl border border-neutral-200 p-3">
               <dt className="text-xs text-neutral-500">{t("bookings.dateTime")}</dt>
               <dd className="mb-0 mt-1 text-sm font-semibold text-neutral-800">
-                {formatLessonDate(booking.startsAt, i18n.language, t)}
+                {formatLessonDate(lesson.startsAt, i18n.language, t)}
               </dd>
             </div>
             <div className="rounded-xl border border-neutral-200 p-3">
               <dt className="text-xs text-neutral-500">{t("bookings.durationLocation")}</dt>
               <dd className="mb-0 mt-1 flex items-center gap-1 text-sm font-semibold text-neutral-800">
-                <MapPin size={14} aria-hidden="true" />
-                {t("bookings.duration", { count: booking.durationHours })} • {booking.location}
+                {lesson.location && <MapPin size={14} aria-hidden="true" />}
+                {t("bookings.duration", { count: lesson.durationHours })}
+                {lesson.location && ` • ${lesson.location}`}
               </dd>
             </div>
             <div className="rounded-xl border border-neutral-200 p-3">
               <dt className="text-xs text-neutral-500">{t("bookings.priceSnapshot")}</dt>
               <dd className="mb-0 mt-1 text-sm font-extrabold text-primary-800">
-                {formatMoney(booking.totalPrice)}
+                {formatMoney(lesson.totalPrice)}
                 <span className="mt-1 block text-xs font-medium text-neutral-500">
-                  {t("bookings.hourlyRate", { amount: formatMoney(booking.hourlyRate) })}
+                  {t("bookings.hourlyRate", { amount: formatMoney(lesson.hourlyRate) })}
                 </span>
               </dd>
             </div>
             <div className="rounded-xl border border-neutral-200 p-3">
               <dt className="text-xs text-neutral-500">{t("bookings.requestCreatedAt")}</dt>
               <dd className="mb-0 mt-1 text-sm font-semibold text-neutral-800">
-                {formatLessonDate(booking.createdAt, i18n.language, t)}
+                {formatLessonDate(lesson.createdAt, i18n.language, t)}
               </dd>
             </div>
           </dl>
-          {booking.notes && (
+          {lesson.notes && (
             <div className="rounded-xl border border-neutral-200 p-4">
               <h4 className="m-0 text-sm font-bold text-neutral-800">
                 {t("bookings.lessonNotes")}
               </h4>
               <p className="mb-0 mt-2 text-sm leading-6 text-neutral-600">
-                {booking.notes}
+                {lesson.notes}
               </p>
             </div>
           )}
-          {booking.status === "needs_confirmation" && (
+          {showConfirmations && (
             <div className="space-y-3">
-              <Confirmations booking={booking} />
+              <Confirmations booking={lesson} />
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                {t("bookings.confirmationRemaining", { count: getHoursRemaining(booking.confirmationDeadline) })}.
+                {lesson.confirmationDeadline
+                  ? `${t("bookings.confirmationRemaining", { count: getHoursRemaining(lesson.confirmationDeadline) })}.`
+                  : t("bookings.awaitingConfirmation")}
                 <span className="mt-1 block text-xs leading-5">
                   {t("bookings.confirmationWarning")}
                 </span>
               </div>
             </div>
           )}
-          {booking.status === "disputed_cancelled" && booking.dispute && (
+          {lesson.status === "disputed_cancelled" && lesson.dispute && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
               <h4 className="m-0 text-sm font-bold text-rose-900">
-                {booking.dispute.reason}
+                {lesson.dispute.reason}
               </h4>
               <p className="mb-0 mt-2 text-sm leading-6 text-rose-800">
-                {booking.dispute.description}
+                {lesson.dispute.description}
               </p>
-              {booking.dispute.evidenceName && (
+              {lesson.dispute.evidenceName && (
                 <p className="mb-0 mt-2 text-xs text-rose-800">
-                  {t("bookings.attachment", { name: booking.dispute.evidenceName })}
+                  {t("bookings.attachment", { name: lesson.dispute.evidenceName })}
                 </p>
               )}
             </div>
@@ -166,41 +209,82 @@ export default function LessonDetailsModal({
         </div>
       </Modal.Body>
       <Modal.Footer>
-        {booking.status === "pending" && (
+        {lesson.status === "pending" && lesson.role === "learner" && (
           <Button
             type="button"
             variant="primary"
             size="sm"
-            onClick={() => onAction(booking)}
+            disabled={isActionPending}
+            onClick={() => onAction(lesson)}
           >
-            {booking.role === "teacher"
-              ? t("bookings.acceptLearnerRequest")
-              : t("bookings.acceptAndReserve")}
+            {t("bookings.acceptAndReserve")}
           </Button>
         )}
-        {booking.status === "needs_confirmation" &&
-          !(booking.role === "teacher"
-            ? booking.teacherConfirmed
-            : booking.learnerConfirmed) && (
+        {showConfirmations && (
+          <>
             <Button
               type="button"
               variant="primary"
               size="sm"
-              onClick={() => onAction(booking)}
+              disabled={!canConfirmCompletion || isActionPending}
+              onClick={() => onAction(lesson)}
             >
               {t("bookings.confirmLesson")}
             </Button>
-          )}
-        {(booking.status === "accepted" ||
-          booking.status === "needs_confirmation") && (
+            {myConfirmation && (
+              <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
+                {t(
+                  otherConfirmation
+                    ? "bookings.confirmed"
+                    : "bookings.confirmedWaitingOther",
+                )}
+              </span>
+            )}
+          </>
+        )}
+        {(lesson.status === "accepted" ||
+          lesson.status === "needs_confirmation") && (
           <Button
             type="button"
             variant="ghostSoft"
             size="sm"
+            disabled={isActionPending}
             onClick={() => onDispute(booking)}
             className="text-error"
           >
             {t("bookings.openDispute")}
+          </Button>
+        )}
+        {(lesson.status === "accepted" ||
+          (lesson.status === "pending" && lesson.role === "teacher")) && (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isActionPending}
+              onClick={() => onReschedule(lesson)}
+            >
+              {t("bookings.rescheduleLesson")}
+            </Button>
+          </>
+        )}
+        {(lesson.status === "pending" || lesson.status === "accepted") && (
+          <Button
+            type="button"
+            variant="ghostSoft"
+            size="sm"
+            disabled={isActionPending}
+            onClick={() => onCancelLesson(lesson)}
+            className="text-error"
+          >
+            {t(
+              lesson.status === "pending"
+                ? lesson.role === "teacher"
+                  ? "bookings.cancelPendingTeacher"
+                  : "bookings.cancelPendingLearner"
+                : "bookings.cancelLesson",
+            )}
           </Button>
         )}
         <Button type="button" variant="outline" size="sm" onClick={onClose}>

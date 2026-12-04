@@ -10,6 +10,8 @@ export default function ReviewLessonModal({
   onChange,
   onClose,
   onSubmit,
+  error,
+  isPending = false,
 }) {
   const { t } = useTranslation();
   return (
@@ -17,6 +19,14 @@ export default function ReviewLessonModal({
       <Modal.Header>{t("bookings.reviewTitle")}</Modal.Header>
       <Modal.Body>
         <form id="review-lesson-form" onSubmit={onSubmit} className="space-y-4">
+          {error && (
+            <p
+              role="alert"
+              className="m-0 rounded-lg bg-rose-50 p-3 text-sm leading-6 text-rose-900"
+            >
+              {error}
+            </p>
+          )}
           <p className="m-0 text-sm leading-6 text-neutral-600">
             {t("bookings.reviewQuestion", { skill: booking.skillName })}
           </p>
@@ -29,6 +39,7 @@ export default function ReviewLessonModal({
                 <button
                   key={rating}
                   type="button"
+                  disabled={isPending}
                   aria-label={t("bookings.starsAria", { count: rating })}
                   aria-pressed={value.rating === rating}
                   onClick={() =>
@@ -53,6 +64,7 @@ export default function ReviewLessonModal({
             <Input.Label>{t("bookings.reviewCommentOptional")}</Input.Label>
             <textarea
               value={value.comment}
+              disabled={isPending}
               onChange={(event) =>
                 onChange((current) => ({
                   ...current,
@@ -60,7 +72,7 @@ export default function ReviewLessonModal({
                 }))
               }
               rows={4}
-              maxLength={500}
+              maxLength={1000}
               placeholder={t("bookings.reviewPlaceholder")}
               className="w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 py-2 text-sm leading-6 text-text-main focus:border-primary-600 focus:outline-none"
             />
@@ -68,7 +80,13 @@ export default function ReviewLessonModal({
         </form>
       </Modal.Body>
       <Modal.Footer>
-        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={isPending}
+          onClick={onClose}
+        >
           {t("common.cancel")}
         </Button>
         <Button
@@ -76,10 +94,10 @@ export default function ReviewLessonModal({
           form="review-lesson-form"
           variant="primary"
           size="sm"
-          disabled={!value.rating}
+          disabled={!value.rating || isPending}
         >
           <Star size={15} aria-hidden="true" />
-          {t("bookings.submitReview")}
+          {t(isPending ? "bookings.reviewSubmitting" : "bookings.submitReview")}
         </Button>
       </Modal.Footer>
     </Modal>

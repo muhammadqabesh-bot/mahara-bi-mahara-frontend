@@ -12,10 +12,12 @@ import Chip from "../ui/Chip";
 import TeacherAvatar from "../ui/TeacherAvatar";
 import { Confirmations, StatusBadge } from "./BookingStatus";
 import {
+  canConfirmLessonCompletion,
   formatLessonDate,
   formatMoney,
   getHoursRemaining,
   getRoleName,
+  hasLessonReachedCompletion,
   STATUS_COPY,
 } from "./bookingUtils";
 
@@ -25,6 +27,10 @@ export default function LessonCard({
   onAction,
   onDispute,
   onReview,
+  onCancelLesson,
+  onReschedule,
+  isActionPending = false,
+  isReviewed = false,
 }) {
   const { t, i18n } = useTranslation();
   const status = STATUS_COPY[booking.status] || STATUS_COPY.pending;
@@ -32,6 +38,12 @@ export default function LessonCard({
     booking.role === "teacher"
       ? booking.teacherConfirmed
       : booking.learnerConfirmed;
+  const otherConfirmation =
+    booking.role === "teacher"
+      ? booking.learnerConfirmed
+      : booking.teacherConfirmed;
+  const canConfirmCompletion = canConfirmLessonCompletion(booking);
+  const showConfirmations = hasLessonReachedCompletion(booking);
 
   return (
     <Card className="flex h-full flex-col p-4 sm:p-5">
@@ -102,16 +114,22 @@ export default function LessonCard({
           </p>
         </div>
         <p className="m-0 max-w-36 text-left text-[0.6875rem] font-semibold leading-5 text-neutral-600">
-          {t(status.detailKey)}
+          {t(
+            booking.status === "pending" && booking.role === "teacher"
+              ? "bookings.status.pendingTeacherDetail"
+              : status.detailKey,
+          )}
         </p>
       </div>
 
-      {booking.status === "needs_confirmation" && (
+      {showConfirmations && (
         <div className="mt-3 space-y-2">
           <Confirmations booking={booking} />
-          <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
-            {t("bookings.confirmationRemaining", { count: getHoursRemaining(booking.confirmationDeadline) })}
-          </p>
+          {booking.confirmationDeadline && (
+            <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+              {t("bookings.confirmationRemaining", { count: getHoursRemaining(booking.confirmationDeadline) })}
+            </p>
+          )}
           <p className="m-0 text-[0.6875rem] leading-5 text-neutral-500">
             {t("bookings.confirmationWarning")}
           </p>
@@ -135,32 +153,83 @@ export default function LessonCard({
           <FileText size={15} aria-hidden="true" />
           {t("bookings.lessonDetails")}
         </Button>
+        {booking.status === "pending" && booking.role === "learner" && (
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            disabled={isActionPending}
+            onClick={() => onAction(booking)}
+            className="flex-1"
+          >
+            {t("bookings.acceptAndReserve")}
+          </Button>
+        )}
+        {booking.status === "pending" && booking.role === "teacher" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isActionPending}
+            onClick={() => onReschedule(booking)}
+            className="flex-1"
+          >
+            {t("bookings.rescheduleLesson")}
+          </Button>
+        )}
         {booking.status === "pending" && (
           <Button
             type="button"
-            variant="primary"
+            variant="ghostSoft"
             size="sm"
-            onClick={() => onAction(booking)}
-            className="flex-1"
+            disabled={isActionPending}
+            onClick={() => onCancelLesson(booking)}
+            className="flex-1 text-error"
           >
-            {booking.role === "teacher"
-              ? t("bookings.acceptLearnerRequest")
-              : t("bookings.acceptAndReserve")}
+            {t(
+              booking.role === "teacher"
+                ? "bookings.cancelPendingTeacher"
+                : "bookings.cancelPendingLearner",
+            )}
           </Button>
         )}
-        {booking.status === "needs_confirmation" && !myConfirmation && (
+        {booking.status === "accepted" && (
           <Button
             type="button"
-            variant="primary"
+            variant="ghostSoft"
             size="sm"
-            onClick={() => onAction(booking)}
-            className="flex-1"
+            disabled={isActionPending}
+            onClick={() => onCancelLesson(booking)}
+            className="flex-1 text-error"
           >
-            {t("bookings.confirmLesson")}
+            {t("bookings.cancelLesson")}
           </Button>
         )}
+        {showConfirmations && (
+          <>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={!canConfirmCompletion || isActionPending}
+              onClick={() => onAction(booking)}
+              className="flex-1"
+            >
+              {t("bookings.confirmLesson")}
+            </Button>
+            {myConfirmation && (
+              <Chip size="sm" tone="primary" className="flex-1">
+                {t(
+                  otherConfirmation
+                    ? "bookings.confirmed"
+                    : "bookings.confirmedWaitingOther",
+                )}
+              </Chip>
+            )}
+          </>
+        )}
         {booking.status === "completed" &&
-          (booking.review ? (
+          (booking.review || booking.isReviewed || isReviewed ? (
             <Chip size="sm" tone="primary" className="flex-1">
               {t("bookings.reviewed")}
             </Chip>

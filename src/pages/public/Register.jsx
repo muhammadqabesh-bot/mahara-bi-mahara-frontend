@@ -231,9 +231,7 @@ export default function Register() {
                       : "registerPage.showPassword",
                   )}
                   aria-pressed={showConfirmPassword}
-                  onClick={() =>
-                    setShowConfirmPassword((visible) => !visible)
-                  }
+                  onClick={() => setShowConfirmPassword((visible) => !visible)}
                 >
                   {showConfirmPassword ? (
                     <EyeOff aria-hidden="true" className="h-4 w-4" />

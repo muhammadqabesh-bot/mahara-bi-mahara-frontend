@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Link2, MapPin, Medal, Star } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import {
   getTeacherById,
   getTeacherReviews,
 } from "../../api/teachers.api";
-import { createConnectionRequest } from "../../api/requests.api";
+import { useCreateConnectRequest } from "../../hooks/useConnectRequests";
 import { getToken } from "../../utils/storage";
 
 function formatExperienceLevel(level, t) {
@@ -135,16 +135,10 @@ export default function TeacherProfile() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [selectedSkillId, setSelectedSkillId] = useState(
     searchParams.get("skillId") || "",
   );
-  const requestMutation = useMutation({
-    mutationFn: createConnectionRequest,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["wallet", "dashboard"] });
-    },
-  });
+  const requestMutation = useCreateConnectRequest();
   const teacherQuery = useQuery({
     queryKey: ["teachers", "profile", id],
     queryFn: ({ signal }) => getTeacherById(id, signal),
@@ -190,8 +184,17 @@ export default function TeacherProfile() {
     }
 
     requestMutation.mutate({
-      teacherId: Number(teacher.id),
-      skillId: Number(selectedSkill.skillId),
+      teacherUserId: Number(
+        teacher.teacherUserId ??
+          teacher.userId ??
+          teacher.UserId ??
+          teacher.Id ??
+          teacher.user?.id ??
+          teacher.id,
+      ),
+      message: t("requests.contactMessage", {
+        skill: selectedSkill.skillName || selectedSkill.name || t("requests.unknownSkill"),
+      }),
     });
   };
   const reviews = Array.isArray(reviewsQuery.data?.reviews)
@@ -373,9 +376,7 @@ export default function TeacherProfile() {
                 role="status"
                 className="mb-0 mt-3 text-center text-sm font-medium text-primary-700"
               >
-                {typeof requestMutation.data?.message === "string"
-                  ? requestMutation.data.message
-                  : t("teacherProfile.requestSuccess")}
+                {t("teacherProfile.requestSuccess")}
               </p>
             )}
             {requestMutation.isError && (

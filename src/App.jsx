@@ -12,6 +12,8 @@ import RegisterProfile from "./pages/public/RegisterProfile";
 import Home from "./pages/member/Home";
 import Explore from "./pages/member/Explore";
 import Bookings from "./pages/member/Bookings";
+import Requests from "./pages/member/Requests";
+import Wallet from "./pages/member/Wallet";
 import Profile from "./pages/member/Profile";
 import TeacherProfile from "./pages/member/TeacherProfile";
 import { useRegistration } from "./hooks/useRegistration";
@@ -87,9 +89,10 @@ function App() {
               element={<Explore />}
             />
             <Route path="/bookings" element={<Bookings />} />
+            <Route path="/requests" element={<Requests />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/teachers/:id" element={<TeacherProfile />} />
-            <Route path="/wallet" element={<h1>المحفظة</h1>} />
+            <Route path="/wallet" element={<Wallet />} />
           </Route>
 
           <Route element={<AdminRoute />}>

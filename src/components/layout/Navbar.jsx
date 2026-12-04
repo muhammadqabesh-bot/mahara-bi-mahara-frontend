@@ -108,30 +108,36 @@ export default function Navbar() {
           >
             {t("navbar.myBookings")}
           </NavLink>
-          <a
-            href="/explore#requests"
-            className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:bg-neutral-50"
+          <NavLink
+            to="/requests"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                isActive
+                  ? "bg-primary-700 text-white"
+                  : "text-neutral-600 hover:bg-neutral-50"
+              }`
+            }
           >
             {t("navbar.requests")}
-          </a>
-          <NavLink
-            to="/wallet"
-            className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:bg-neutral-50"
-          >
-            {t("navbar.wallet")}
           </NavLink>
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 sm:gap-4 lg:flex">
           <div className="flex items-center gap-2 sm:gap-3">
-            <Chip
-              size="sm"
-              active
-              className="h-8 gap-2 whitespace-nowrap bg-accent-500 px-4 text-[11px] font-bold text-primary-900 hover:bg-accent-500"
+            <Link
+              to="/wallet"
+              aria-label={t("navbar.openWalletBalance")}
+              className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
-              <Wallet2 size={15} aria-hidden="true" />
-              {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
-            </Chip>
+              <Chip
+                size="sm"
+                active
+                className="h-8 gap-2 whitespace-nowrap bg-accent-500 px-4 text-[11px] font-bold text-primary-900 hover:bg-accent-500"
+              >
+                <Wallet2 size={15} aria-hidden="true" />
+                {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
+              </Chip>
+            </Link>
             {dashboardStats.isError && (
               <span role="alert" className="text-[10px] text-error">
                 {t("navbar.balanceLoadError")}
@@ -224,14 +230,21 @@ export default function Navbar() {
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Chip
-              size="sm"
-              active
-              className="h-8 gap-1.5 whitespace-nowrap bg-accent-500 px-2.5 text-[0.6875rem] font-bold text-primary-900 hover:bg-accent-500 sm:gap-2 sm:px-3"
+            <Link
+              to="/wallet"
+              aria-label={t("navbar.openWalletBalance")}
+              onClick={() => setMobileMenuPath(null)}
+              className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
-              <Wallet2 size={14} aria-hidden="true" />
-              {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
-            </Chip>
+              <Chip
+                size="sm"
+                active
+                className="h-8 gap-1.5 whitespace-nowrap bg-accent-500 px-2.5 text-[0.6875rem] font-bold text-primary-900 hover:bg-accent-500 sm:gap-2 sm:px-3"
+              >
+                <Wallet2 size={14} aria-hidden="true" />
+                {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
+              </Chip>
+            </Link>
             <Button
               type="button"
               variant="ghostSoft"
@@ -294,7 +307,12 @@ export default function Navbar() {
                 </span>
               </Link>
 
-              <div className="mb-2 flex items-center justify-between rounded-xl bg-accent-50 px-4 py-3 text-[0.8125rem] font-bold text-primary-800">
+              <Link
+                to="/wallet"
+                onClick={() => setMobileMenuPath(null)}
+                aria-label={t("navbar.openWalletBalance")}
+                className="mb-2 flex items-center justify-between rounded-xl bg-accent-50 px-4 py-3 text-[0.8125rem] font-bold text-primary-800 transition-colors hover:bg-accent-100 focus-visible:outline-2 focus-visible:outline-primary-600"
+              >
                 <span className="inline-flex items-center gap-2">
                   <Wallet2 size={16} aria-hidden="true" />
                   {t("navbar.walletBalance")}
@@ -302,7 +320,7 @@ export default function Navbar() {
                 <span>
                   {Number(availableBalance).toLocaleString("en-US")} SYP
                 </span>
-              </div>
+              </Link>
 
               <div className="flex flex-col gap-1">
                 <NavLink
@@ -327,19 +345,12 @@ export default function Navbar() {
                 >
                   {t("navbar.myBookings")}
                 </NavLink>
-                <a
-                  href="/explore#requests"
-                  onClick={() => setMobileMenuPath(null)}
-                  className={mobileLinkClass({ isActive: false })}
-                >
-                  {t("navbar.requests")}
-                </a>
                 <NavLink
-                  to="/wallet"
+                  to="/requests"
                   onClick={() => setMobileMenuPath(null)}
                   className={mobileLinkClass}
                 >
-                  {t("navbar.wallet")}
+                  {t("navbar.requests")}
                 </NavLink>
                 <NavLink
                   to="/profile"

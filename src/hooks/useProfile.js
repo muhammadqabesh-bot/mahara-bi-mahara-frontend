@@ -95,7 +95,7 @@ async function sendActionToApi(action) {
   }
 }
 
-export function useProfile() {
+export function useProfile(options = {}) {
   return useQuery({
     queryKey: PROFILE_QUERY_KEY,
     queryFn: async ({ signal }) => {
@@ -111,6 +111,7 @@ export function useProfile() {
         };
       }
     },
+    enabled: options.enabled ?? true,
   });
 }
 

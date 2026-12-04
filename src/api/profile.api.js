@@ -1,4 +1,5 @@
 import { getToken, getUser, setUser } from "../utils/storage";
+import { SkillType } from "../constants/enums";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const PROFILE_ENDPOINT = "/auth/me";
@@ -253,8 +254,10 @@ export function normalizeProfile(raw = {}) {
   for (const [index, rawSkill] of (Array.isArray(allSkills) ? allSkills : []).entries()) {
     const skill = normalizeSkill(rawSkill, `skill-${index}`);
     const rawType = String(skill.type ?? "").toUpperCase();
-    const isOffer = rawType === "OFFER" || rawType === "2";
-    const isSeek = rawType === "SEEK" || rawType === "1";
+    const isOffer =
+      rawType === "OFFER" || rawType === String(SkillType.OFFER);
+    const isSeek =
+      rawType === "SEEK" || rawType === String(SkillType.SEEK);
     if (isOffer && !offerSkills.some((item) => String(item.id) === String(skill.id))) {
       offerSkills.push(skill);
     } else if (isSeek && !seekSkills.some((item) => String(item.id) === String(skill.id))) {

@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import Button from "../ui/Button";
 import { useTranslation } from "react-i18next";
-import { BOOKING_STATUSES } from "../../data/mockBookings";
+import { BOOKING_STATUSES } from "./bookingUtils";
 import { formatMoney } from "./bookingUtils";
 
 export default function BookingsHeader({
@@ -45,7 +45,7 @@ export default function BookingsHeader({
               <Wallet size={18} className="text-accent-300" aria-hidden="true" />
               <span>
                 <span className="block text-[0.6875rem] text-white/65">
-                  {t("bookings.availableBalanceDemo")}
+                  {t("bookings.availableBalance")}
                 </span>
                 <span className="block text-sm font-extrabold">
                   {formatMoney(availableBalance)}
@@ -60,7 +60,7 @@ export default function BookingsHeader({
               />
               <span>
                 <span className="block text-[0.6875rem] text-white/65">
-                  {t("bookings.reservedBalanceDemo")}
+                  {t("bookings.reservedBalance")}
                 </span>
                 <span className="block text-sm font-extrabold">
                   {formatMoney(reservedBalance)}
@@ -139,7 +139,7 @@ export default function BookingsHeader({
                     : "bg-neutral-100 text-neutral-600"
                 }`}
               >
-                {statusCounts[status.id] || 0}
+                {statusCounts[status.countKey] || 0}
               </span>
             </button>
           );
