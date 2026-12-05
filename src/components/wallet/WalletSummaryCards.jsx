@@ -18,21 +18,21 @@ export default function WalletSummaryCards({
 
   return (
     <section className="grid gap-4 lg:grid-cols-[1.05fr_1fr_0.95fr]">
-      <Card className="relative overflow-hidden border-0 bg-primary-800 p-5 text-white shadow-sm sm:p-6">
+      <Card className="relative overflow-hidden border border-neutral-200 bg-white p-5 text-slate-900 shadow-sm sm:p-6">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 -end-10 h-48 w-48 rounded-full border-[1.25rem] border-white/5"
+          className="pointer-events-none absolute -bottom-16 -end-10 h-48 w-48 rounded-full border-[1.25rem] border-primary-100/60"
         />
         <div className="relative flex h-full flex-col">
           <div className="flex items-center justify-between gap-3">
-            <p className="m-0 text-sm font-semibold text-white/75">
+            <p className="m-0 text-sm font-semibold text-neutral-600">
               {t("wallet.availableBalance")}
             </p>
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-accent-300">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-50 text-accent-700">
               <WalletCards size={21} aria-hidden="true" />
             </span>
           </div>
-          <p className="mb-0 mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <p className="mb-0 mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             {isLoading ? t("wallet.balanceLoading") : formatAmount(available)}
           </p>
           <p className="mb-0 mt-1 text-xs font-semibold text-accent-300">

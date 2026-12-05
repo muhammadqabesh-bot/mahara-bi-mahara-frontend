@@ -190,15 +190,13 @@ export default function Explore() {
             }}
             className="flex h-[46px] items-center gap-2 rounded-full border border-neutral-200 bg-white p-1"
           >
-            <Button
+            <button
               type="submit"
-              variant="primary"
-              size="icon"
               aria-label="بحث"
-              className="h-9 w-9 shrink-0 rounded-full"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-700 text-white transition hover:bg-primary-800"
             >
               <Search size={16} aria-hidden="true" />
-            </Button>
+            </button>
             <Input id="explore-search" className="min-w-0 flex-1">
               <Input.Field
                 name="search"
