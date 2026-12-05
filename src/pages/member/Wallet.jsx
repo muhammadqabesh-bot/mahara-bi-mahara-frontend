@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { ArrowDownUp, ReceiptText } from "lucide-react";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -15,6 +16,7 @@ import { useWallet, useWalletTransactions } from "../../hooks/useWallet";
 
 export default function Wallet() {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const walletQuery = useWallet();
   const transactionSummaryQuery = useWalletTransactions({
     page: 1,
@@ -22,7 +24,9 @@ export default function Wallet() {
   });
   const [payments, setPayments] = useState(() => [...MOCK_PAYMENTS]);
   const [activeTab, setActiveTab] = useState("transactions");
-  const [buyModalOpen, setBuyModalOpen] = useState(false);
+  const [buyModalOpen, setBuyModalOpen] = useState(
+    () => new URLSearchParams(location.search).get("tab") === "topup",
+  );
   const [notice, setNotice] = useState("");
 
   const wallet = walletQuery.data;

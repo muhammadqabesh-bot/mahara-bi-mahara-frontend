@@ -16,6 +16,12 @@ export const ConnectRequestStatus = Object.freeze({
   Completed: 7,
 });
 
+export const SkillRequestStatus = Object.freeze({
+  Pending: 1,
+  Approved: 2,
+  Rejected: 3,
+});
+
 export const ExperienceLevel = Object.freeze({
   Beginner: 1,
   Intermediate: 2,
@@ -44,6 +50,18 @@ export const WarningType = Object.freeze({
   FakeInformation: 4,
   Other: 5,
 });
+
+export function normalizeSkillRequestStatus(status) {
+  return normalizeEnumStatus(status, SkillRequestStatus);
+}
+
+export function normalizeSkillType(type) {
+  return normalizeEnumStatus(type, SkillType);
+}
+
+export function normalizeExperienceLevel(level) {
+  return normalizeEnumStatus(level, ExperienceLevel);
+}
 
 function normalizeEnumStatus(value, enumValues, aliases = {}) {
   if (typeof value === "number" || /^\d+$/.test(String(value ?? "").trim())) {

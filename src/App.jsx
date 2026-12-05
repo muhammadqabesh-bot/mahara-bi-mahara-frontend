@@ -4,18 +4,26 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 import AdminRoute from "./routes/AdminRoute";
-import MemberLayout from "./components/layout/MemberLayout";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminPayments from "./pages/admin/AdminPayments";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminSkillRequests from "./pages/admin/AdminSkillRequests";
+import AdminWarnings from "./pages/admin/AdminWarnings";
+import AdminBadges from "./pages/admin/AdminBadges";
+import DashboardLayout from "./components/layout/DashboardLayout";
 import Landing from "./pages/public/Landing";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
 import RegisterProfile from "./pages/public/RegisterProfile";
-import Home from "./pages/member/Home";
+import Dashboard from "./pages/Dashboard";
 import Explore from "./pages/member/Explore";
 import Bookings from "./pages/member/Bookings";
 import Requests from "./pages/member/Requests";
 import Wallet from "./pages/member/Wallet";
 import Profile from "./pages/member/Profile";
 import TeacherProfile from "./pages/member/TeacherProfile";
+import Disputes from "./pages/member/Disputes";
 import { useRegistration } from "./hooks/useRegistration";
 import { syncPendingSkillRequests } from "./utils/syncPendingSkillRequests";
 
@@ -82,21 +90,40 @@ function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route element={<MemberLayout />}>
-            <Route path="/explore" element={<Home />} />
+          <Route element={<DashboardLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route
+              path="/explore"
+              element={<Navigate to="/dashboard" replace />}
+            />
             <Route
               path="/explore/teachers-and-skills"
               element={<Explore />}
             />
             <Route path="/bookings" element={<Bookings />} />
             <Route path="/requests" element={<Requests />} />
+            <Route path="/disputes" element={<Disputes />} />
             <Route path="/profile" element={<Profile />} />
+            <Route
+              path="/account-settings"
+              element={<Navigate to="/profile" replace />}
+            />
             <Route path="/teachers/:id" element={<TeacherProfile />} />
             <Route path="/wallet" element={<Wallet />} />
           </Route>
 
           <Route element={<AdminRoute />}>
-            <Route path="/admin/users" element={<h1>إدارة المستخدمين</h1>} />
+            <Route element={<AdminLayout />}>
+              <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/payments" element={<AdminPayments />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route
+                path="/admin/skill-requests"
+                element={<AdminSkillRequests />}
+              />
+              <Route path="/admin/warnings" element={<AdminWarnings />} />
+              <Route path="/admin/badges" element={<AdminBadges />} />
+            </Route>
           </Route>
         </Route>
         {

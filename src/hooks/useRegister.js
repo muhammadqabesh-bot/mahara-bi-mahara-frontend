@@ -25,7 +25,7 @@ export function useRegister() {
         setPendingSkillRequests(failedRequests);
         setSkillRequestSyncError(errors.join("\n"));
         clearAccountData();
-        navigate(data.user?.IsAdmin ? "/admin/users" : "/explore", {
+        navigate(data.user?.IsAdmin ? "/admin" : "/explore", {
           replace: true,
         });
       } else {
