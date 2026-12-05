@@ -11,9 +11,10 @@ export function useLogin() {
     mutationFn: loginRequest,
     onSuccess: (data) => {
       login(data.user, data.accessToken);
-      navigate(data.user?.IsAdmin ? "/admin" : "/explore", {
-        replace: true,
-      });
+      navigate(
+        data.user?.IsAdmin || data.user?.isAdmin ? "/admin" : "/explore",
+        { replace: true },
+      );
     },
   });
 }

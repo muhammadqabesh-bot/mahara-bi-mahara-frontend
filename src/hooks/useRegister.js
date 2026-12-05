@@ -25,9 +25,10 @@ export function useRegister() {
         setPendingSkillRequests(failedRequests);
         setSkillRequestSyncError(errors.join("\n"));
         clearAccountData();
-        navigate(data.user?.IsAdmin ? "/admin" : "/explore", {
-          replace: true,
-        });
+        navigate(
+          data.user?.IsAdmin || data.user?.isAdmin ? "/admin" : "/explore",
+          { replace: true },
+        );
       } else {
         clearAccountData();
         navigate("/login", { replace: true });

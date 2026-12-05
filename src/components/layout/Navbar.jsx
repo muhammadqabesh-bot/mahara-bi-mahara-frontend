@@ -120,6 +120,18 @@ export default function Navbar() {
           >
             {t("navbar.requests")}
           </NavLink>
+          <NavLink
+            to="/about"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                isActive
+                  ? "bg-primary-700 text-white"
+                  : "text-neutral-600 hover:bg-neutral-50"
+              }`
+            }
+          >
+            {t("about")}
+          </NavLink>
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 sm:gap-4 lg:flex">
@@ -351,6 +363,13 @@ export default function Navbar() {
                   className={mobileLinkClass}
                 >
                   {t("navbar.requests")}
+                </NavLink>
+                <NavLink
+                  to="/about"
+                  onClick={() => setMobileMenuPath(null)}
+                  className={mobileLinkClass}
+                >
+                  {t("about")}
                 </NavLink>
                 <NavLink
                   to="/profile"

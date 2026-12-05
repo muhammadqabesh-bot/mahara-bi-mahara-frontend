@@ -11,12 +11,13 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminSkillRequests from "./pages/admin/AdminSkillRequests";
 import AdminWarnings from "./pages/admin/AdminWarnings";
 import AdminBadges from "./pages/admin/AdminBadges";
-import DashboardLayout from "./components/layout/DashboardLayout";
+import MemberLayout from "./components/layout/MemberLayout";
 import Landing from "./pages/public/Landing";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
 import RegisterProfile from "./pages/public/RegisterProfile";
-import Dashboard from "./pages/Dashboard";
+import About from "./pages/member/About";
+import Home from "./pages/member/Home";
 import Explore from "./pages/member/Explore";
 import Bookings from "./pages/member/Bookings";
 import Requests from "./pages/member/Requests";
@@ -90,11 +91,11 @@ function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
+          <Route element={<MemberLayout />}>
+            <Route path="/explore" element={<Home />} />
             <Route
-              path="/explore"
-              element={<Navigate to="/dashboard" replace />}
+              path="/dashboard"
+              element={<Navigate to="/explore" replace />}
             />
             <Route
               path="/explore/teachers-and-skills"
@@ -103,6 +104,7 @@ function App() {
             <Route path="/bookings" element={<Bookings />} />
             <Route path="/requests" element={<Requests />} />
             <Route path="/disputes" element={<Disputes />} />
+            <Route path="/about" element={<About />} />
             <Route path="/profile" element={<Profile />} />
             <Route
               path="/account-settings"
