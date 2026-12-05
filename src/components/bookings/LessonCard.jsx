@@ -23,6 +23,8 @@ import {
 
 const ACTION_BUTTON_CLASS =
   "inline-flex items-center justify-center gap-2 !min-h-[40px] !px-4 !py-2 !text-sm !font-medium !rounded-full whitespace-nowrap";
+const SECONDARY_ACTION_BUTTON_CLASS =
+  "inline-flex items-center justify-center gap-1.5 !min-h-[40px] !px-3 !py-2 !text-sm !font-medium !rounded-full whitespace-nowrap";
 
 export default function LessonCard({
   booking,
@@ -145,8 +147,8 @@ export default function LessonCard({
         </p>
       )}
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 lg:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-2.5 lg:flex-nowrap">
           <Button
             type="button"
             variant="outline"
@@ -181,8 +183,16 @@ export default function LessonCard({
               {t("bookings.rescheduleLesson")}
             </Button>
           )}
-          {showConfirmations && (
-            <>
+          {showConfirmations &&
+            (myConfirmation ? (
+              <span className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-700">
+                {t(
+                  otherConfirmation
+                    ? "bookings.confirmed"
+                    : "bookings.confirmedWaitingOther",
+                )}
+              </span>
+            ) : (
               <Button
                 type="button"
                 variant="primary"
@@ -193,17 +203,7 @@ export default function LessonCard({
               >
                 {t("bookings.confirmLesson")}
               </Button>
-              {myConfirmation && (
-                <Chip size="sm" tone="primary" className="whitespace-nowrap">
-                  {t(
-                    otherConfirmation
-                      ? "bookings.confirmed"
-                      : "bookings.confirmedWaitingOther",
-                  )}
-                </Chip>
-              )}
-            </>
-          )}
+            ))}
           {booking.status === "completed" &&
             (booking.review || booking.isReviewed || isReviewed ? (
               <Chip size="sm" tone="primary" className="whitespace-nowrap">
@@ -222,7 +222,7 @@ export default function LessonCard({
               </Button>
             ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 lg:flex-nowrap">
           {booking.status === "pending" && (
             <Button
               type="button"
@@ -230,7 +230,7 @@ export default function LessonCard({
               size="hero"
               disabled={isActionPending}
               onClick={() => onCancelLesson(booking)}
-              className={`${ACTION_BUTTON_CLASS} text-error`}
+              className={`${SECONDARY_ACTION_BUTTON_CLASS} text-error`}
             >
               {t(
                 booking.role === "teacher"
@@ -246,7 +246,7 @@ export default function LessonCard({
               size="hero"
               disabled={isActionPending}
               onClick={() => onCancelLesson(booking)}
-              className={`${ACTION_BUTTON_CLASS} text-error`}
+              className={`${SECONDARY_ACTION_BUTTON_CLASS} text-error`}
             >
               {t("bookings.cancelLesson")}
             </Button>
@@ -258,7 +258,7 @@ export default function LessonCard({
               variant="ghostSoft"
               size="hero"
               onClick={() => onDispute(booking)}
-              className={`${ACTION_BUTTON_CLASS} text-error`}
+              className={`${SECONDARY_ACTION_BUTTON_CLASS} text-error`}
             >
               <Flag size={15} aria-hidden="true" />
               {t("bookings.openDispute")}
