@@ -21,6 +21,9 @@ import {
   STATUS_COPY,
 } from "./bookingUtils";
 
+const ACTION_BUTTON_CLASS =
+  "inline-flex items-center justify-center gap-2 !min-h-[40px] !px-4 !py-2 !text-sm !font-medium !rounded-full whitespace-nowrap";
+
 export default function LessonCard({
   booking,
   onDetails,
@@ -142,122 +145,126 @@ export default function LessonCard({
         </p>
       )}
 
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onDetails(booking)}
-          className="flex-1"
-        >
-          <FileText size={15} aria-hidden="true" />
-          {t("bookings.lessonDetails")}
-        </Button>
-        {booking.status === "pending" && booking.role === "learner" && (
-          <Button
-            type="button"
-            variant="primary"
-            size="sm"
-            disabled={isActionPending}
-            onClick={() => onAction(booking)}
-            className="flex-1"
-          >
-            {t("bookings.acceptAndReserve")}
-          </Button>
-        )}
-        {booking.status === "pending" && booking.role === "teacher" && (
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            disabled={isActionPending}
-            onClick={() => onReschedule(booking)}
-            className="flex-1"
+            size="hero"
+            onClick={() => onDetails(booking)}
+            className={ACTION_BUTTON_CLASS}
           >
-            {t("bookings.rescheduleLesson")}
+            <FileText size={15} aria-hidden="true" />
+            {t("bookings.lessonDetails")}
           </Button>
-        )}
-        {booking.status === "pending" && (
-          <Button
-            type="button"
-            variant="ghostSoft"
-            size="sm"
-            disabled={isActionPending}
-            onClick={() => onCancelLesson(booking)}
-            className="flex-1 text-error"
-          >
-            {t(
-              booking.role === "teacher"
-                ? "bookings.cancelPendingTeacher"
-                : "bookings.cancelPendingLearner",
-            )}
-          </Button>
-        )}
-        {booking.status === "accepted" && (
-          <Button
-            type="button"
-            variant="ghostSoft"
-            size="sm"
-            disabled={isActionPending}
-            onClick={() => onCancelLesson(booking)}
-            className="flex-1 text-error"
-          >
-            {t("bookings.cancelLesson")}
-          </Button>
-        )}
-        {showConfirmations && (
-          <>
+          {booking.status === "pending" && booking.role === "learner" && (
             <Button
               type="button"
               variant="primary"
-              size="sm"
-              disabled={!canConfirmCompletion || isActionPending}
+              size="hero"
+              disabled={isActionPending}
               onClick={() => onAction(booking)}
-              className="flex-1"
+              className={ACTION_BUTTON_CLASS}
             >
-              {t("bookings.confirmLesson")}
+              {t("bookings.acceptAndReserve")}
             </Button>
-            {myConfirmation && (
-              <Chip size="sm" tone="primary" className="flex-1">
-                {t(
-                  otherConfirmation
-                    ? "bookings.confirmed"
-                    : "bookings.confirmedWaitingOther",
-                )}
-              </Chip>
-            )}
-          </>
-        )}
-        {booking.status === "completed" &&
-          (booking.review || booking.isReviewed || isReviewed ? (
-            <Chip size="sm" tone="primary" className="flex-1">
-              {t("bookings.reviewed")}
-            </Chip>
-          ) : (
+          )}
+          {booking.status === "pending" && booking.role === "teacher" && (
             <Button
               type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => onReview(booking)}
-              className="flex-1"
+              variant="outline"
+              size="hero"
+              disabled={isActionPending}
+              onClick={() => onReschedule(booking)}
+              className={ACTION_BUTTON_CLASS}
             >
-              <Star size={15} aria-hidden="true" />
-              {t("bookings.reviewLesson")}
+              {t("bookings.rescheduleLesson")}
             </Button>
-          ))}
-        {(booking.status === "accepted" ||
-          booking.status === "needs_confirmation") && (
-          <Button
-            type="button"
-            variant="ghostSoft"
-            size="sm"
-            onClick={() => onDispute(booking)}
-            className="text-error"
-          >
-            <Flag size={15} aria-hidden="true" />
-            {t("bookings.openDispute")}
-          </Button>
-        )}
+          )}
+          {showConfirmations && (
+            <>
+              <Button
+                type="button"
+                variant="primary"
+                size="hero"
+                disabled={!canConfirmCompletion || isActionPending}
+                onClick={() => onAction(booking)}
+                className={ACTION_BUTTON_CLASS}
+              >
+                {t("bookings.confirmLesson")}
+              </Button>
+              {myConfirmation && (
+                <Chip size="sm" tone="primary" className="whitespace-nowrap">
+                  {t(
+                    otherConfirmation
+                      ? "bookings.confirmed"
+                      : "bookings.confirmedWaitingOther",
+                  )}
+                </Chip>
+              )}
+            </>
+          )}
+          {booking.status === "completed" &&
+            (booking.review || booking.isReviewed || isReviewed ? (
+              <Chip size="sm" tone="primary" className="whitespace-nowrap">
+                {t("bookings.reviewed")}
+              </Chip>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                size="hero"
+                onClick={() => onReview(booking)}
+                className={ACTION_BUTTON_CLASS}
+              >
+                <Star size={15} aria-hidden="true" />
+                {t("bookings.reviewLesson")}
+              </Button>
+            ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {booking.status === "pending" && (
+            <Button
+              type="button"
+              variant="ghostSoft"
+              size="hero"
+              disabled={isActionPending}
+              onClick={() => onCancelLesson(booking)}
+              className={`${ACTION_BUTTON_CLASS} text-error`}
+            >
+              {t(
+                booking.role === "teacher"
+                  ? "bookings.cancelPendingTeacher"
+                  : "bookings.cancelPendingLearner",
+              )}
+            </Button>
+          )}
+          {booking.status === "accepted" && (
+            <Button
+              type="button"
+              variant="ghostSoft"
+              size="hero"
+              disabled={isActionPending}
+              onClick={() => onCancelLesson(booking)}
+              className={`${ACTION_BUTTON_CLASS} text-error`}
+            >
+              {t("bookings.cancelLesson")}
+            </Button>
+          )}
+          {(booking.status === "accepted" ||
+            booking.status === "needs_confirmation") && (
+            <Button
+              type="button"
+              variant="ghostSoft"
+              size="hero"
+              onClick={() => onDispute(booking)}
+              className={`${ACTION_BUTTON_CLASS} text-error`}
+            >
+              <Flag size={15} aria-hidden="true" />
+              {t("bookings.openDispute")}
+            </Button>
+          )}
+        </div>
       </div>
     </Card>
   );
