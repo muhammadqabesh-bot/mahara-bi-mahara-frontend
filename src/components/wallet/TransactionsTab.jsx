@@ -9,6 +9,7 @@ import Pagination from "../ui/Pagination";
 import { formatAmount } from "./walletUtils";
 import { WALLET_TRANSACTION_TYPES } from "../../api/wallet.api";
 import { useWalletTransactions } from "../../hooks/useWallet";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_SIZE = 10;
 
@@ -71,7 +72,10 @@ export default function TransactionsTab({ currency = "SYP" }) {
         <Card className="px-5 py-10 text-center">
           <p role="alert" className="m-0 text-sm text-rose-800">
             {t("wallet.transactionsError", {
-              message: transactionsQuery.error.message,
+              message: translateServerMessage(
+                transactionsQuery.error.message,
+                true,
+              ),
             })}
           </p>
           <Button

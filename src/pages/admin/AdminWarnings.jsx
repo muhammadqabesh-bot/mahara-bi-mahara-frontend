@@ -28,6 +28,7 @@ import {
   useAdminWarnings,
   useCreateUserWarning,
 } from "../../hooks/useAdminWarnings";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_SIZE = 10;
 const EMPTY_FORM = { userId: "", warningType: "", reason: "", notes: "" };
@@ -142,7 +143,11 @@ export default function AdminWarnings() {
       });
       closeDialog();
     } catch (error) {
-      setFormError(error.message || t("admin.warnings.createError"));
+      setFormError(
+        error.message
+          ? translateServerMessage(error.message, true)
+          : t("admin.warnings.createError"),
+      );
     }
   };
 
@@ -238,7 +243,7 @@ export default function AdminWarnings() {
           <CircleAlert size={22} className="text-error" aria-hidden="true" />
           <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
             {t("admin.warnings.loadError", {
-              message: warningsQuery.error.message,
+              message: translateServerMessage(warningsQuery.error.message, true),
             })}
           </p>
           <Button
@@ -257,7 +262,7 @@ export default function AdminWarnings() {
           {warningsQuery.isError && (
             <p role="alert" className="m-0 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
               {t("admin.warnings.refreshError", {
-                message: warningsQuery.error.message,
+                message: translateServerMessage(warningsQuery.error.message, true),
               })}
             </p>
           )}
@@ -437,7 +442,7 @@ export default function AdminWarnings() {
             {usersQuery.isError && (
               <p role="alert" className="mb-0 mt-3 text-xs font-bold text-error">
                 {t("admin.warnings.usersError", {
-                  message: usersQuery.error.message,
+                  message: translateServerMessage(usersQuery.error.message, true),
                 })}
               </p>
             )}

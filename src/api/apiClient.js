@@ -1,4 +1,5 @@
 import { getToken, removeToken } from "../utils/storage";
+import { translateServerMessage } from "../utils/translateServerMessage";
 
 const BASE_URL = import.meta.env.VITE_API_URL;
 
@@ -20,7 +21,7 @@ export async function apiClient(path, { method = "GET", body, signal } = {}) {
   if (response.status === 401 && token) {
     removeToken();
     window.location.href = "/login";
-    throw new Error("Unauthorized");
+    throw new Error(translateServerMessage("Unauthorized", true));
   }
 
   const data = await response.json().catch(() => null);
@@ -29,7 +30,7 @@ export async function apiClient(path, { method = "GET", body, signal } = {}) {
     const errorMessage = Array.isArray(data?.message)
       ? data.message.join(" - ")
       : data?.message || "حدث خطأ غير متوقع";
-    const error = new Error(errorMessage);
+    const error = new Error(translateServerMessage(errorMessage, true));
     error.status = response.status;
     error.data = data;
     throw error;

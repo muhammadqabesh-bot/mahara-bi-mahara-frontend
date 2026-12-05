@@ -1,6 +1,7 @@
 import { ArrowDownToLine, WalletCards } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 function formatAmount(amount, language) {
   return Number(amount || 0).toLocaleString(language === "en" ? "en-US" : "ar-SY");
@@ -83,7 +84,9 @@ export default function WelcomeBalanceBanner({
           </div>
           {error && (
             <p role="alert" className="mb-0 mt-3 text-xs leading-5 text-rose-100">
-              {t("dashboard.balanceError", { message: error.message })}
+              {t("dashboard.balanceError", {
+                message: translateServerMessage(error.message, true),
+              })}
             </p>
           )}
         </div>

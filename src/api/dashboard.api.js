@@ -1,3 +1,5 @@
+import { translateServerMessage } from "../utils/translateServerMessage";
+
 const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export async function getDashboardStats({ signal } = {}) {
@@ -16,7 +18,7 @@ export async function getDashboardStats({ signal } = {}) {
     const message = Array.isArray(data?.message)
       ? data.message.join(" - ")
       : data?.message || "تعذر تحميل إحصائيات المحفظة";
-    throw new Error(message);
+    throw new Error(translateServerMessage(message, true));
   }
 
   return data;

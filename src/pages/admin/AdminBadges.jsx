@@ -31,6 +31,7 @@ import {
 } from "../../components/admin/AdminUI";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const EMPTY_FORM = { userId: "", badgeId: "" };
 const EMPTY_BADGES = [];
@@ -143,7 +144,9 @@ export default function AdminBadges() {
     } catch (error) {
       setFeedback({
         type: "error",
-        message: error.message || t("admin.badges.awardError"),
+        message: error.message
+          ? translateServerMessage(error.message, true)
+          : t("admin.badges.awardError"),
       });
     }
   };
@@ -163,7 +166,9 @@ export default function AdminBadges() {
     } catch (error) {
       setFeedback({
         type: "error",
-        message: error.message || t("admin.badges.revokeError"),
+        message: error.message
+          ? translateServerMessage(error.message, true)
+          : t("admin.badges.revokeError"),
       });
     }
   };
@@ -228,7 +233,7 @@ export default function AdminBadges() {
           <AlertCircle size={22} className="text-error" aria-hidden="true" />
           <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
             {t("admin.badges.loadError", {
-              message: badgesQuery.error.message,
+              message: translateServerMessage(badgesQuery.error.message, true),
             })}
           </p>
           <Button
@@ -247,7 +252,7 @@ export default function AdminBadges() {
           {badgesQuery.isError && (
             <p role="alert" className="m-0 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
               {t("admin.badges.refreshError", {
-                message: badgesQuery.error.message,
+                message: translateServerMessage(badgesQuery.error.message, true),
               })}
             </p>
           )}
@@ -500,7 +505,7 @@ export default function AdminBadges() {
             {optionsError && (
               <p role="alert" className="mb-0 mt-3 text-xs font-bold text-error">
                 {t("admin.badges.optionsError", {
-                  message: optionsError.message,
+                  message: translateServerMessage(optionsError.message, true),
                 })}
               </p>
             )}

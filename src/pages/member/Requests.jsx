@@ -17,6 +17,7 @@ import {
   useRespondConnectRequest,
 } from "../../hooks/useConnectRequests";
 import { useCreateLesson } from "../../hooks/useLessons";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_LIMIT = 10;
 
@@ -103,7 +104,10 @@ export default function Requests() {
         : otherDirectionCount;
 
   const showError = (error) =>
-    setFeedback({ type: "error", message: error.message });
+    setFeedback({
+      type: "error",
+      message: translateServerMessage(error.message, true),
+    });
 
   const confirmAction = async (request, action) => {
     const message = t(
@@ -148,7 +152,9 @@ export default function Requests() {
       }
       setFeedback({
         type: "success",
-        message: response?.message || t("requests.acceptedFeedback"),
+        message: response?.message
+          ? translateServerMessage(response.message, false)
+          : t("requests.acceptedFeedback"),
       });
     } catch (error) {
       showError(error);
@@ -193,7 +199,10 @@ export default function Requests() {
       showError(error);
       setDialog((current) =>
         current?.type === "create-lesson"
-          ? { ...current, error: error.message }
+          ? {
+              ...current,
+              error: translateServerMessage(error.message, true),
+            }
           : current,
       );
     }
@@ -256,7 +265,10 @@ export default function Requests() {
           <Card className="px-5 py-10 text-center">
             <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
               {t("requests.loadError", {
-                message: requestsQuery.error.message,
+                message: translateServerMessage(
+                  requestsQuery.error.message,
+                  true,
+                ),
               })}
             </p>
             <Button

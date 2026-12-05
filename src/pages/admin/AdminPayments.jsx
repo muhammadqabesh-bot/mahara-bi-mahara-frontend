@@ -26,6 +26,7 @@ import {
   useAdminPayments,
   useCreateAdminPayment,
 } from "../../hooks/useAdminPayments";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_LIMIT = 20;
 const EMPTY_FORM = {
@@ -123,7 +124,11 @@ export default function AdminPayments() {
       });
       closeDialog();
     } catch (error) {
-      setFormError(error.message || t("admin.payments.createError"));
+      setFormError(
+        error.message
+          ? translateServerMessage(error.message, true)
+          : t("admin.payments.createError"),
+      );
     }
   };
 
@@ -256,7 +261,7 @@ export default function AdminPayments() {
           <CircleAlert size={22} className="text-error" aria-hidden="true" />
           <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
             {t("admin.payments.loadError", {
-              message: paymentQuery.error.message,
+              message: translateServerMessage(paymentQuery.error.message, true),
             })}
           </p>
           <Button
@@ -275,7 +280,7 @@ export default function AdminPayments() {
           {paymentQuery.isError && (
             <p role="alert" className="m-0 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
               {t("admin.payments.refreshError", {
-                message: paymentQuery.error.message,
+                message: translateServerMessage(paymentQuery.error.message, true),
               })}
             </p>
           )}

@@ -16,6 +16,7 @@ import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { useRegistration } from "../../hooks/useRegistration";
 import { useRegister } from "../../hooks/useRegister";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const skillKeys = [
   "english",
@@ -952,8 +953,12 @@ export default function RegisterProfile() {
             )}
             {registerMutation.isError && (
               <p className="text-center text-xs text-error" role="alert">
-                {registerMutation.error?.message ||
-                  t("registerProfilePage.registrationFailed")}
+                {registerMutation.error?.message
+                  ? translateServerMessage(
+                      registerMutation.error.message,
+                      true,
+                    )
+                  : t("registerProfilePage.registrationFailed")}
               </p>
             )}
             <div className="mt-[clamp(18px,3vw,34px)] flex items-center justify-center gap-2">

@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { getAdminSummary, ADMIN_SUMMARY_QUERY_KEY } from "../../api/adminUsers.api";
 import { AdminStatCard } from "../../components/admin/AdminUI";
 import Card from "../../components/ui/Card";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const SECTION_CARDS = [
   { key: "payments", path: "payments", icon: CreditCard, tone: "amber" },
@@ -154,7 +155,7 @@ export default function AdminOverview() {
           <CircleAlert size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
           <p className="m-0">
             {t("admin.overview.statsError", {
-              message: summaryQuery.error.message,
+              message: translateServerMessage(summaryQuery.error.message, true),
             })}
           </p>
         </div>

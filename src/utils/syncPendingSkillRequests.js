@@ -1,4 +1,5 @@
 import { createSkillRequest } from "../api/skills.api";
+import { translateServerMessage } from "./translateServerMessage";
 
 export async function syncPendingSkillRequests(requests) {
   const failedRequests = [];
@@ -9,7 +10,9 @@ export async function syncPendingSkillRequests(requests) {
       await createSkillRequest(request);
     } catch (error) {
       failedRequests.push(request);
-      errors.push(error?.message || "Skill request failed");
+      errors.push(
+        translateServerMessage(error?.message || "Skill request failed", true),
+      );
     }
   }
 

@@ -1,5 +1,6 @@
 import { getToken, getUser, setUser } from "../utils/storage";
 import { SkillType } from "../constants/enums";
+import { translateServerMessage } from "../utils/translateServerMessage";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const PROFILE_ENDPOINT = "/auth/me";
@@ -157,7 +158,7 @@ async function request(path, { method = "GET", body, signal } = {}) {
     const message = Array.isArray(data?.message)
       ? data.message.join(" - ")
       : data?.message || `تعذر تنفيذ الطلب (${response.status})`;
-    throw new Error(message);
+    throw new Error(translateServerMessage(message, true));
   }
 
   return data;

@@ -7,6 +7,7 @@ import Input from "../../components/ui/Input";
 import LoginLogo from "../../assets/icons/logoLogin.svg";
 import PurpleLogo from "../../assets/icons/LogoLoginSigne.svg";
 import { useLogin } from "../../hooks/useLogin";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -215,7 +216,12 @@ export default function Login() {
                 role="alert"
                 aria-live="polite"
               >
-                {loginMutation.error?.message || t("loginPage.loginFailed")}
+                {loginMutation.error?.message
+                  ? translateServerMessage(
+                      loginMutation.error.message,
+                      true,
+                    )
+                  : t("loginPage.loginFailed")}
               </p>
             )}
 

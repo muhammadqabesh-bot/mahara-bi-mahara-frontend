@@ -26,6 +26,7 @@ import {
   useAdminUsers,
   useUpdateAdminUserStatus,
 } from "../../hooks/useAdminUsers";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_SIZE = 10;
 const USER_STATUSES = ["Active", "Suspended", "Banned"];
@@ -96,7 +97,9 @@ export default function AdminUsers() {
     } catch (error) {
       setFeedback({
         type: "error",
-        message: error.message || t("admin.users.statusUpdateError"),
+        message: error.message
+          ? translateServerMessage(error.message, true)
+          : t("admin.users.statusUpdateError"),
       });
     }
   };
@@ -170,7 +173,7 @@ export default function AdminUsers() {
           <CircleAlert size={22} className="text-error" aria-hidden="true" />
           <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
             {t("admin.users.loadError", {
-              message: usersQuery.error.message,
+              message: translateServerMessage(usersQuery.error.message, true),
             })}
           </p>
           <Button
@@ -189,7 +192,7 @@ export default function AdminUsers() {
           {usersQuery.isError && (
             <p role="alert" className="m-0 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
               {t("admin.users.refreshError", {
-                message: usersQuery.error.message,
+                message: translateServerMessage(usersQuery.error.message, true),
               })}
             </p>
           )}

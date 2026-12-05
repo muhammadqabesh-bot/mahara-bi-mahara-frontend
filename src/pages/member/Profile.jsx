@@ -33,6 +33,7 @@ import {
   PROFILE_LANGUAGES,
   PROFILE_SKILL_CATALOG,
 } from "../../api/profile.api";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const EXPERIENCE_LABEL_KEYS = {
   1: "profile.experience.beginner",
@@ -278,7 +279,11 @@ export default function Profile() {
     setNoticeIsError(false);
     try {
       const result = await profileMutation.mutateAsync(action);
-      setNotice(result.message || successText);
+      setNotice(
+        result.message
+          ? translateServerMessage(result.message, false)
+          : successText,
+      );
       if (result.profile && updateUser) {
         updateUser({
           ...(user || {}),
@@ -289,7 +294,11 @@ export default function Profile() {
       }
       return true;
     } catch (error) {
-      setNotice(error.message || t("profile.saveError"));
+      setNotice(
+        error.message
+          ? translateServerMessage(error.message, true)
+          : t("profile.saveError"),
+      );
       setNoticeIsError(true);
       return false;
     }
@@ -453,7 +462,9 @@ export default function Profile() {
     return (
       <main className="mx-auto max-w-[72rem] px-4 py-10" dir={i18n.dir()}>
         <Card className="p-8 text-sm text-error">
-          {profileQuery.error?.message || t("profile.accountLoadError")}
+          {profileQuery.error?.message
+            ? translateServerMessage(profileQuery.error.message, true)
+            : t("profile.accountLoadError")}
         </Card>
       </main>
     );
@@ -514,7 +525,12 @@ export default function Profile() {
             <p className="m-0">
               {t("profile.mockNotice")}
               {profileQuery.data.fallbackMessage
-                ? t("profile.mockLoadFailure", { message: profileQuery.data.fallbackMessage })
+                ? t("profile.mockLoadFailure", {
+                    message: translateServerMessage(
+                      profileQuery.data.fallbackMessage,
+                      true,
+                    ),
+                  })
                 : "."}
             </p>
           </div>

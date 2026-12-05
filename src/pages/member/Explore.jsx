@@ -13,6 +13,7 @@ import { getGovernorates, getSkills } from "../../api/discovery.api";
 import useDebounce from "../../hooks/useDebounce";
 import useSearchTeachers from "../../hooks/useSearchTeachers";
 import { getSkillIcon } from "../../utils/skillIcons";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const FALLBACK_SKILLS = [
   { id: 1, name: "الإنكليزية" },
@@ -84,7 +85,9 @@ function SearchError({ error }) {
       role="alert"
       className="m-0 rounded-xl border border-error/20 bg-white px-4 py-3 text-sm text-error"
     >
-      {error?.message || "تعذر تحميل نتائج البحث. حاول مجدداً."}
+      {error?.message
+        ? translateServerMessage(error.message, true)
+        : "تعذر تحميل نتائج البحث. حاول مجدداً."}
     </p>
   );
 }
@@ -290,7 +293,10 @@ export default function Explore() {
               <div className="flex flex-col justify-end gap-2">
                 {governoratesQuery.isError && (
                   <span role="alert" className="text-xs text-error">
-                    {governoratesQuery.error.message}
+                    {translateServerMessage(
+                      governoratesQuery.error.message,
+                      true,
+                    )}
                   </span>
                 )}
                 {governoratesQuery.isFetching && (

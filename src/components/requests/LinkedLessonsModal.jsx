@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import { useConnectRequest } from "../../hooks/useConnectRequests";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const LESSON_STATUS_KEYS = {
   pending: "requests.lessonStatus.pending",
@@ -27,7 +28,12 @@ export default function LinkedLessonsModal({ request, onClose }) {
       <Modal.Body>
         {requestQuery.isError && (
           <p role="alert" className="mb-3 mt-0 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            {t("requests.detailsLoadError", { message: requestQuery.error.message })}
+            {t("requests.detailsLoadError", {
+              message: translateServerMessage(
+                requestQuery.error.message,
+                true,
+              ),
+            })}
           </p>
         )}
         {currentRequest.linkedLessons.length > 0 ? (

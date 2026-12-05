@@ -5,6 +5,7 @@ import Modal from "../ui/Modal";
 import TeacherAvatar from "../ui/TeacherAvatar";
 import { Confirmations, StatusBadge } from "./BookingStatus";
 import { useLesson } from "../../hooks/useLessons";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 import {
   canConfirmLessonCompletion,
   formatLessonDate,
@@ -94,7 +95,12 @@ export default function LessonDetailsModal({
         <div className="space-y-4">
           {lessonQuery.isError && (
             <p role="alert" className="m-0 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              {t("bookings.detailsUnavailable", { message: lessonQuery.error.message })}
+              {t("bookings.detailsUnavailable", {
+                message: translateServerMessage(
+                  lessonQuery.error.message,
+                  true,
+                ),
+              })}
             </p>
           )}
           {actionError && (

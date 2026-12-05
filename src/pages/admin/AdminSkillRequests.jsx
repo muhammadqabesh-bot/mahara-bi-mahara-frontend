@@ -23,6 +23,7 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import Pagination from "../../components/ui/Pagination";
 import TeacherAvatar from "../../components/ui/TeacherAvatar";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_LIMIT = 10;
 
@@ -86,7 +87,9 @@ export default function AdminSkillRequests() {
     } catch (error) {
       setFeedback({
         type: "error",
-        message: error.message || t("admin.skillRequests.reviewError"),
+        message: error.message
+          ? translateServerMessage(error.message, true)
+          : t("admin.skillRequests.reviewError"),
       });
     }
   };
@@ -150,7 +153,7 @@ export default function AdminSkillRequests() {
           <CircleAlert size={22} className="text-error" aria-hidden="true" />
           <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
             {t("admin.skillRequests.loadError", {
-              message: requestQuery.error.message,
+              message: translateServerMessage(requestQuery.error.message, true),
             })}
           </p>
           <Button

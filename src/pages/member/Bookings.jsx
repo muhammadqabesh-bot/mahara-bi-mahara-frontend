@@ -29,6 +29,7 @@ import {
 import { useCreateReview } from "../../hooks/useReviews";
 import { useMyConnectRequests } from "../../hooks/useConnectRequests";
 import { useProfile } from "../../hooks/useProfile";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_LIMIT = 10;
 
@@ -37,7 +38,8 @@ function responseData(response) {
 }
 
 function responseMessage(response, fallback) {
-  return responseData(response)?.message || fallback;
+  const message = responseData(response)?.message;
+  return message ? translateServerMessage(message, false) : fallback;
 }
 
 function toLocalDateTime(value) {
@@ -91,7 +93,10 @@ export default function Bookings() {
       : [];
   const teachingSkillsError =
     profileQuery.data?.source === "mock"
-      ? profileQuery.data.fallbackMessage
+      ? translateServerMessage(
+          profileQuery.data.fallbackMessage,
+          true,
+        )
       : "";
   const pagination = lessonsQuery.data?.pagination;
   const counts = lessonsQuery.data?.counts || {};
@@ -160,10 +165,11 @@ export default function Bookings() {
       }
       setDialog(null);
     } catch (error) {
-      updateNotice(error.message, "error");
+      const errorMessage = translateServerMessage(error.message, true);
+      updateNotice(errorMessage, "error");
       setDialog((current) =>
         current?.type === "details"
-          ? { ...current, actionError: error.message }
+          ? { ...current, actionError: errorMessage }
           : current,
       );
     }
@@ -206,7 +212,10 @@ export default function Bookings() {
     } catch (error) {
       setDialog((current) =>
         current?.type === "review"
-          ? { ...current, actionError: error.message }
+          ? {
+              ...current,
+              actionError: translateServerMessage(error.message, true),
+            }
           : current,
       );
     }
@@ -255,10 +264,11 @@ export default function Bookings() {
         responseMessage(result, t("bookings.lessonCreatedFeedback")),
       );
     } catch (error) {
-      updateNotice(error.message, "error");
+      const errorMessage = translateServerMessage(error.message, true);
+      updateNotice(errorMessage, "error");
       setDialog((current) =>
         current?.type === "create"
-          ? { ...current, actionError: error.message }
+          ? { ...current, actionError: errorMessage }
           : current,
       );
     }
@@ -290,10 +300,11 @@ export default function Bookings() {
         responseMessage(result, t("bookings.lessonRescheduledFeedback")),
       );
     } catch (error) {
-      updateNotice(error.message, "error");
+      const errorMessage = translateServerMessage(error.message, true);
+      updateNotice(errorMessage, "error");
       setDialog((current) =>
         current?.type === "reschedule"
-          ? { ...current, actionError: error.message }
+          ? { ...current, actionError: errorMessage }
           : current,
       );
     }
@@ -308,10 +319,11 @@ export default function Bookings() {
         responseMessage(result, t("bookings.lessonCancelledFeedback")),
       );
     } catch (error) {
-      updateNotice(error.message, "error");
+      const errorMessage = translateServerMessage(error.message, true);
+      updateNotice(errorMessage, "error");
       setDialog((current) =>
         current?.type === "cancel"
-          ? { ...current, actionError: error.message }
+          ? { ...current, actionError: errorMessage }
           : current,
       );
     }
@@ -416,7 +428,12 @@ export default function Bookings() {
         ) : lessonsQuery.isError ? (
           <Card className="px-5 py-10 text-center">
             <p role="alert" className="m-0 text-sm font-semibold text-rose-800">
-              {t("bookings.loadError", { message: lessonsQuery.error.message })}
+              {t("bookings.loadError", {
+                message: translateServerMessage(
+                  lessonsQuery.error.message,
+                  true,
+                ),
+              })}
             </p>
             <Button
               type="button"
@@ -564,7 +581,10 @@ export default function Bookings() {
           requests={acceptedRequests}
           requestsLoading={acceptedRequestsQuery.isPending}
           requestsError={acceptedRequestsQuery.isError
-            ? acceptedRequestsQuery.error.message
+            ? translateServerMessage(
+                acceptedRequestsQuery.error.message,
+                true,
+              )
             : ""}
           skills={teachingSkills}
           skillsLoading={profileQuery.isPending}

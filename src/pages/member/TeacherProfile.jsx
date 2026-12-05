@@ -12,6 +12,7 @@ import {
 } from "../../api/teachers.api";
 import { useCreateConnectRequest } from "../../hooks/useConnectRequests";
 import { getToken } from "../../utils/storage";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 function formatExperienceLevel(level, t) {
   const keys = {
@@ -102,7 +103,9 @@ function ErrorState({ error, t }) {
       role="alert"
       className="m-0 rounded-2xl border border-error/20 bg-white p-5 text-sm text-error"
     >
-      {error?.message || t("teacherProfile.loadError")}
+      {error?.message
+        ? translateServerMessage(error.message, true)
+        : t("teacherProfile.loadError")}
     </p>
   );
 }
@@ -384,7 +387,10 @@ export default function TeacherProfile() {
                 role="alert"
                 className="mb-0 mt-3 text-center text-sm text-error"
               >
-                {requestMutation.error.message}
+                {translateServerMessage(
+                  requestMutation.error.message,
+                  true,
+                )}
               </p>
             )}
             <p className="mb-0 mt-3 text-center text-xs leading-5 text-neutral-500">
@@ -410,7 +416,9 @@ export default function TeacherProfile() {
               role="alert"
               className="m-0 rounded-2xl border border-error/20 bg-white p-5 text-sm text-error"
             >
-              {reviewsQuery.error.message || t("teacherProfile.reviewsLoadError")}
+              {reviewsQuery.error?.message
+                ? translateServerMessage(reviewsQuery.error.message, true)
+                : t("teacherProfile.reviewsLoadError")}
             </p>
           ) : reviewsQuery.isLoading ? (
             <p

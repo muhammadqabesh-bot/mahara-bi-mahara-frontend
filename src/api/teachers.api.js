@@ -1,4 +1,5 @@
 import { ExperienceLevel } from "../constants/enums";
+import { translateServerMessage } from "../utils/translateServerMessage";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const SEARCH_TEACHERS_ENDPOINT = "/teachers";
@@ -59,7 +60,7 @@ async function get(path, { params = {}, signal } = {}) {
     const message = Array.isArray(data?.message)
       ? data.message.join(" - ")
       : data?.message || "تعذر تحميل البيانات";
-    throw new Error(message);
+    throw new Error(translateServerMessage(message, true));
   }
 
   return data;

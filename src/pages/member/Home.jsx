@@ -22,6 +22,7 @@ import { getSkillIcon } from "../../utils/skillIcons";
 import useSearchTeachers from "../../hooks/useSearchTeachers";
 import { getGovernorates } from "../../api/discovery.api";
 import useDashboardStats from "../../hooks/useDashboardStats";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 function formatHourlyRate(rate) {
   if (rate === undefined || rate === null || rate === "") return undefined;
@@ -186,7 +187,8 @@ export default function Home() {
           </section>
           {dashboardStats.isError && (
             <p role="alert" className="m-0 px-2 text-xs text-error">
-              تعذر تحميل إحصائيات الحساب: {dashboardStats.error.message}
+              تعذر تحميل إحصائيات الحساب:{" "}
+              {translateServerMessage(dashboardStats.error.message, true)}
             </p>
           )}
 
@@ -282,7 +284,10 @@ export default function Home() {
                 <div className="flex flex-col justify-end gap-2">
                   {governoratesQuery.isError && (
                     <span role="alert" className="text-xs text-error">
-                      {governoratesQuery.error.message}
+                      {translateServerMessage(
+                        governoratesQuery.error.message,
+                        true,
+                      )}
                     </span>
                   )}
                   {governoratesQuery.isFetching && (
@@ -327,7 +332,7 @@ export default function Home() {
               role="alert"
               className="m-0 rounded-xl border border-error/20 bg-white p-5 text-sm text-error"
             >
-              {teacherQuery.error.message}
+              {translateServerMessage(teacherQuery.error.message, true)}
             </p>
           ) : teacherQuery.isLoading ? (
             <p
@@ -392,7 +397,7 @@ export default function Home() {
               role="alert"
               className="m-0 rounded-xl border border-error/20 bg-white p-5 text-sm text-error"
             >
-              {teacherQuery.error.message}
+              {translateServerMessage(teacherQuery.error.message, true)}
             </p>
           ) : teacherQuery.isLoading ? (
             <p

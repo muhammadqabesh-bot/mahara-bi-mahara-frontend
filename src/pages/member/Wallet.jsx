@@ -13,6 +13,7 @@ import {
   MOCK_PAYMENTS,
 } from "../../data/mockWallet";
 import { useWallet, useWalletTransactions } from "../../hooks/useWallet";
+import { translateServerMessage } from "../../utils/translateServerMessage";
 
 export default function Wallet() {
   const { t, i18n } = useTranslation();
@@ -101,7 +102,7 @@ export default function Wallet() {
           <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
             <p role="alert" className="m-0 text-sm text-rose-800">
               {t("wallet.balanceError", {
-                message: walletQuery.error.message,
+                message: translateServerMessage(walletQuery.error.message, true),
               })}
             </p>
             <Button
