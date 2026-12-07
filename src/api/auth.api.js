@@ -15,20 +15,18 @@ function buildRegisterFormData(state) {
   if (state.Bio?.trim()) fd.append("Bio", state.Bio.trim());
   if (state.Address?.trim()) fd.append("Address", state.Address.trim());
 
-  const seekPayload = state.SeekSkills.map((s) => ({
+  const seekPayload = (state.SeekSkills || []).map((s) => ({
     SkillId: Number(s.SkillId),
     ExperienceLevel: Number(s.ExperienceLevel),
   }));
   fd.append("SeekSkills", JSON.stringify(seekPayload));
 
-  if (state.OfferSkills?.length > 0) {
-    const offerPayload = state.OfferSkills.map((s) => ({
-      SkillId: Number(s.SkillId),
-      ExperienceLevel: Number(s.ExperienceLevel),
-      HourlyRate: Number(s.HourlyRate),
-    }));
-    fd.append("OfferSkills", JSON.stringify(offerPayload));
-  }
+  const offerPayload = (state.OfferSkills || []).map((s) => ({
+    SkillId: Number(s.SkillId),
+    ExperienceLevel: Number(s.ExperienceLevel),
+    HourlyRate: Number(s.HourlyRate),
+  }));
+  fd.append("OfferSkills", JSON.stringify(offerPayload));
 
   if (state.LanguageIds?.length > 0) {
     fd.append("LanguageIds", JSON.stringify(state.LanguageIds.map(Number)));

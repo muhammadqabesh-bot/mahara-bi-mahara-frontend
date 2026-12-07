@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Languages,
   Menu,
+  Scale,
   X,
 } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -103,6 +104,22 @@ export function AdminSidebar({ open, onClose }) {
               </span>
             </NavLink>
           ))}
+          <NavLink
+            to="/admin/disputes"
+            onClick={onClose}
+            className={({ isActive }) =>
+              `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-400 ${
+                isActive
+                  ? "bg-white text-primary-900 shadow-sm"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`
+            }
+          >
+            <Scale size={18} strokeWidth={1.9} aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">
+              {i18n.language.startsWith("en") ? "Disputes" : "النزاعات"}
+            </span>
+          </NavLink>
         </nav>
 
         <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.06] p-3">

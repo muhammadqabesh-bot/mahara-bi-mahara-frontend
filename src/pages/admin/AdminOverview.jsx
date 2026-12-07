@@ -35,12 +35,16 @@ import {
   UsersRound,
   WalletCards,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getAdminSummary, ADMIN_SUMMARY_QUERY_KEY } from "../../api/adminUsers.api";
 import Card from "../../components/ui/Card";
 import { translateServerMessage } from "../../utils/translateServerMessage";
+import {
+  useDashboardCharts,
+  useDashboardPendingActions,
+  useDashboardRecentActivities,
+  useDashboardSummary,
+} from "../../hooks/useAdminDashboard";
 
 const COLORS = {
   purple: "#7138a8",
@@ -55,96 +59,20 @@ const COLORS = {
 
 const PERIOD_KEYS = ["7d", "30d", "12m"];
 
-const OVERVIEW_FALLBACK_DATA = Object.freeze({
-  userGrowthFactors: {
-    "7d": [0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1],
-    "30d": [0.83, 0.85, 0.87, 0.89, 0.91, 0.93, 0.94, 0.96, 0.98, 1],
-    "12m": [0.34, 0.39, 0.46, 0.51, 0.58, 0.64, 0.7, 0.77, 0.83, 0.9, 0.95, 1],
-  },
-  completedLessons: 3010,
-  completedLessonsGrowth: 18,
-  completedLessonsSpark: [18, 19, 21, 20, 24, 23, 28, 27, 31, 33, 36, 39],
-  connectRequests: 5410,
-  connectRequestsGrowth: 12,
-  connectRequestsSpark: [27, 29, 28, 34, 33, 37, 39, 42, 44, 49, 51, 56],
-  openDisputes: 7,
-  disputeWeeklyChange: -2,
-  disputeSpark: [8, 6, 9, 8, 11, 10, 9, 8, 8, 9, 7, 7],
-  pendingSkillsGrowth: 6,
-  pendingSkillsSpark: [4, 5, 6, 4, 7, 6, 8, 7, 6, 8, 9, 8],
-  totalPaymentsSyp: 50_900_000,
-  paymentGrowth: 11,
-  paymentSpark: [28, 34, 31, 38, 42, 45, 50, 48, 57, 61, 68, 75],
-  sessionMix: [
-    { key: "teaching", value: 1926, percent: 64, color: COLORS.purple },
-    { key: "learning", value: 1084, percent: 36, color: COLORS.gold },
-  ],
-  monthlyPayments: [
-    { month: "Jan", value: 2.1 },
-    { month: "Feb", value: 2.4 },
-    { month: "Mar", value: 2.8 },
-    { month: "Apr", value: 3.2 },
-    { month: "May", value: 3.8 },
-    { month: "Jun", value: 4.4 },
-    { month: "Jul", value: 4.1 },
-    { month: "Aug", value: 4.7 },
-    { month: "Sep", value: 5.2 },
-    { month: "Oct", value: 5.8 },
-    { month: "Nov", value: 6.1 },
-    { month: "Dec", value: 6.4 },
-  ],
-  periodPayments: {
-    "7d": [
-      { month: "1", value: 0.12 },
-      { month: "2", value: 0.16 },
-      { month: "3", value: 0.11 },
-      { month: "4", value: 0.2 },
-      { month: "5", value: 0.17 },
-      { month: "6", value: 0.24 },
-      { month: "7", value: 0.27 },
-    ],
-    "30d": [
-      { month: "1", value: 0.42 },
-      { month: "2", value: 0.51 },
-      { month: "3", value: 0.47 },
-      { month: "4", value: 0.58 },
-      { month: "5", value: 0.62 },
-      { month: "6", value: 0.55 },
-      { month: "7", value: 0.71 },
-      { month: "8", value: 0.76 },
-      { month: "9", value: 0.68 },
-      { month: "10", value: 0.83 },
-    ],
-  },
-  teachersByGovernorate: [
-    { key: "damascus", count: 142 },
-    { key: "aleppo", count: 118 },
-    { key: "homs", count: 96 },
-    { key: "latakia", count: 74 },
-    { key: "hama", count: 61 },
-    { key: "tartous", count: 49 },
-  ],
-  lessonFunnel: [
-    { key: "connectRequests", value: 5410, percent: 100 },
-    { key: "lessonsCreated", value: 3920, percent: 73 },
-    { key: "lessonsAccepted", value: 3280, percent: 61 },
-    { key: "lessonsCompleted", value: 3010, percent: 56 },
-  ],
-  activities: [
-    { key: "newUser", detail: "newUserDetail", time: "2m", icon: UserPlus, tone: "purple" },
-    { key: "lessonCompleted", detail: "lessonCompletedDetail", time: "14m", icon: CheckCheck, tone: "green" },
-    { key: "creditPurchased", detail: "creditPurchasedDetail", time: "28m", icon: WalletCards, tone: "gold" },
-    { key: "newDispute", detail: "newDisputeDetail", time: "42m", icon: Scale, tone: "red" },
-    { key: "skillRequest", detail: "skillRequestDetail", time: "1h", icon: Languages, tone: "blue" },
-    { key: "badgeGranted", detail: "badgeGrantedDetail", time: "3h", icon: Award, tone: "green" },
-  ],
-  actions: [
-    { key: "skills", icon: Languages, path: "/admin/skill-requests", count: "pendingSkillsCount" },
-    { key: "disputes", icon: Scale, path: "/admin", count: "openDisputesCount" },
-    { key: "warnings", icon: BadgeAlert, path: "/admin/warnings", count: "unconfirmedWarningsCount" },
-  ],
-  unconfirmedWarnings: 6,
-});
+const ACTIVITY_TYPES = {
+  UserRegistered: { key: "newUser", icon: UserPlus, tone: "purple" },
+  LessonCompleted: { key: "lessonCompleted", icon: CheckCheck, tone: "green" },
+  BalancePurchase: { key: "creditPurchased", icon: WalletCards, tone: "gold" },
+  DisputeOpened: { key: "newDispute", icon: Scale, tone: "red" },
+  SkillRequestCreated: { key: "skillRequest", icon: Languages, tone: "blue" },
+  BadgeAwarded: { key: "badgeGranted", icon: Award, tone: "green" },
+};
+
+const ACTIONS = [
+  { key: "skills", icon: Languages, path: "/admin/skill-requests" },
+  { key: "disputes", icon: Scale, path: "/admin/disputes" },
+  { key: "warnings", icon: BadgeAlert, path: "/admin/warnings" },
+];
 
 const COPY = {
   ar: {
@@ -162,9 +90,9 @@ const COPY = {
     live: "بيانات الملخص متصلة",
     stats: "مؤشرات المنصة",
     growth: "نمو",
-    weeklyChange: "هذا الأسبوع",
     reviewNeeded: "تحتاج مراجعة",
     users: "المستخدمون",
+    newUsersNote: "+{{count}} جديد",
     lessonsCompleted: "دروس مكتملة",
     connectRequests: "طلبات التواصل",
     openDisputes: "نزاعات مفتوحة",
@@ -174,11 +102,12 @@ const COPY = {
     userGrowth: "نمو المستخدمين",
     current: "الحالي",
     teachingLearning: "نسبة التدريس مقابل التعلّم",
-    sessions: "جلسة",
-    teaching: "جلسات التدريس",
-    learning: "جلسات التعلّم",
+    sessions: "مستخدم",
+    teaching: "مدرّسون فقط",
+    learning: "متعلّمون فقط",
+    bothRoles: "مدرّسون ومتعلّمون",
     paymentVolume: "حجم المدفوعات",
-    monthlyVolume: "المبالغ بالمليون SYP",
+    monthlyVolume: "حجم المدفوعات حسب الفترة (SYP)",
     teachersByGovernorate: "المدرّسون حسب المحافظة",
     topSix: "أعلى 6 محافظات",
     lessonJourney: "رحلة الدرس",
@@ -197,40 +126,37 @@ const COPY = {
       hama: "حماة",
       tartous: "طرطوس",
     },
+    unknownGovernorate: "محافظة أخرى",
     recentActivity: "آخر النشاطات",
     latestActions: "أحدث العمليات على المنصة",
     activities: {
       newUser: "انضم مستخدم جديد",
-      newUserDetail: "اكتمل إنشاء حساب جديد",
       lessonCompleted: "اكتمل درس",
-      lessonCompletedDetail: "تم تأكيد انتهاء الدرس من الطرفين",
       creditPurchased: "شراء رصيد",
-      creditPurchasedDetail: "أضيف رصيد جديد إلى محفظة مستخدم",
       newDispute: "نزاع جديد",
-      newDisputeDetail: "نزاع بانتظار مراجعة الإدارة",
       skillRequest: "طلب إضافة مهارة",
-      skillRequestDetail: "طلب مهارة جديد بانتظار المراجعة",
       badgeGranted: "منح شارة",
-      badgeGrantedDetail: "مُنحت شارة إنجاز لمستخدم",
     },
-    minutesAgo: "منذ {{time}}",
-    hoursAgo: "منذ {{time}}",
+    activityReference: "#{{id}}",
+    unknownActivity: "نشاط على المنصة",
     adminActions: "بانتظار إجراء الإدارة",
     itemsNeedReview: "عناصر تحتاج إلى متابعة",
     actions: {
       skills: "طلبات إضافة المهارات",
       disputes: "نزاعات مفتوحة",
-      warnings: "إنذارات بانتظار التأكيد",
+      warnings: "مستخدمون بكثرة الإنذارات",
     },
     review: "مراجعة",
     pendingSkillsCount: "{{count}} طلب",
     openDisputesCount: "{{count}} نزاع",
-    unconfirmedWarningsCount: "{{count}} إنذار",
-    warningsTotal: "إجمالي الإنذارات الصادرة: {{count}}",
-    mockNote: "بعض المخططات والأرقام تعرض بيانات تجريبية لحين ربطها بواجهات الخادم.",
-    statsError: "تعذّر تحميل ملخص الإدارة: {{message}}",
+    frequentWarningsUsersCount: "{{count}} مستخدم",
+    statsError: "تعذّر تحميل بيانات النظرة العامة: {{message}}",
+    chartsError: "تعذّر تحميل المخططات: {{message}}",
+    pendingActionsError: "تعذّر تحميل العناصر التي تحتاج إلى إجراء: {{message}}",
+    activitiesError: "تعذّر تحميل آخر النشاطات: {{message}}",
     statsUnavailable: "تعذر تحميل القيمة من الخادم",
     loading: "جارٍ تحميل الملخص...",
+    noChartData: "لا توجد بيانات لهذه الفترة.",
     noRecentActivity: "لا توجد نشاطات حديثة.",
     currency: "SYP",
   },
@@ -249,9 +175,9 @@ const COPY = {
     live: "Summary connected",
     stats: "Platform indicators",
     growth: "growth",
-    weeklyChange: "this week",
     reviewNeeded: "Needs review",
     users: "Users",
+    newUsersNote: "+{{count}} new",
     lessonsCompleted: "Lessons completed",
     connectRequests: "Connect requests",
     openDisputes: "Open disputes",
@@ -261,11 +187,12 @@ const COPY = {
     userGrowth: "User growth",
     current: "Current",
     teachingLearning: "Teaching vs. learning",
-    sessions: "sessions",
-    teaching: "Teaching sessions",
-    learning: "Learning sessions",
+    sessions: "users",
+    teaching: "Teacher only",
+    learning: "Learner only",
+    bothRoles: "Teachers and learners",
     paymentVolume: "Payment volume",
-    monthlyVolume: "Amounts in million SYP",
+    monthlyVolume: "Payment volume by period (SYP)",
     teachersByGovernorate: "Teachers by governorate",
     topSix: "Top 6 governorates",
     lessonJourney: "Lesson journey",
@@ -284,46 +211,44 @@ const COPY = {
       hama: "Hama",
       tartous: "Tartous",
     },
+    unknownGovernorate: "Other governorate",
     recentActivity: "Recent activity",
     latestActions: "Latest platform events",
     activities: {
       newUser: "New user joined",
-      newUserDetail: "A new account was created",
       lessonCompleted: "Lesson completed",
-      lessonCompletedDetail: "Both participants confirmed completion",
       creditPurchased: "Credit purchased",
-      creditPurchasedDetail: "Wallet credit was added for a user",
       newDispute: "New dispute",
-      newDisputeDetail: "A dispute is waiting for admin review",
       skillRequest: "Skill request",
-      skillRequestDetail: "A new skill is waiting for review",
       badgeGranted: "Badge awarded",
-      badgeGrantedDetail: "An achievement badge was awarded",
     },
-    minutesAgo: "{{time}} ago",
-    hoursAgo: "{{time}} ago",
+    activityReference: "#{{id}}",
+    unknownActivity: "Platform activity",
     adminActions: "Needs admin action",
     itemsNeedReview: "Items that need follow-up",
     actions: {
       skills: "Skill requests",
       disputes: "Open disputes",
-      warnings: "Unconfirmed warnings",
+      warnings: "Users with frequent warnings",
     },
     review: "Review",
     pendingSkillsCount: "{{count}} requests",
     openDisputesCount: "{{count}} disputes",
-    unconfirmedWarningsCount: "{{count}} warnings",
-    warningsTotal: "Total warnings issued: {{count}}",
-    mockNote: "Some charts and values are sample data until connected to backend endpoints.",
-    statsError: "Could not load the admin summary: {{message}}",
+    frequentWarningsUsersCount: "{{count}} users",
+    statsError: "Could not load overview data: {{message}}",
+    chartsError: "Could not load charts: {{message}}",
+    pendingActionsError: "Could not load items requiring action: {{message}}",
+    activitiesError: "Could not load recent activity: {{message}}",
     statsUnavailable: "Could not load this value from the server",
     loading: "Loading summary...",
+    noChartData: "No data is available for this period.",
     noRecentActivity: "No recent activity.",
     currency: "SYP",
   },
 };
 
 function Sparkline({ data, color }) {
+  if (!Array.isArray(data) || data.length < 2) return null;
   return (
     <div aria-hidden="true" className="h-8 w-20 shrink-0">
       <ResponsiveContainer width="100%" height="100%">
@@ -342,6 +267,57 @@ function Sparkline({ data, color }) {
   );
 }
 
+function formatPeriod(value, language) {
+  const date = new Date(value.length === 7 ? `${value}-01T00:00:00` : value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(language === "en" ? "en-US" : "ar-SY", {
+    month: "short",
+    ...(value.length > 7 ? { day: "numeric" } : {}),
+  });
+}
+
+function formatRelativeTime(value, language) {
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "—";
+  const differenceSeconds = (timestamp - Date.now()) / 1000;
+  const absoluteSeconds = Math.abs(differenceSeconds);
+  const units = [
+    ["year", 31_536_000],
+    ["month", 2_592_000],
+    ["week", 604_800],
+    ["day", 86_400],
+    ["hour", 3_600],
+    ["minute", 60],
+    ["second", 1],
+  ];
+  const [unit, secondsPerUnit] =
+    units.find(([, seconds]) => absoluteSeconds >= seconds) || units.at(-1);
+  const amount = Math.round(differenceSeconds / secondsPerUnit);
+  return new Intl.RelativeTimeFormat(language === "en" ? "en" : "ar-SY", {
+    numeric: "auto",
+  }).format(amount, unit);
+}
+
+const GOVERNORATE_KEYS = {
+  damascus: ["damascus", "dimashq", "دمشق"],
+  aleppo: ["aleppo", "halab", "حلب"],
+  homs: ["homs", "حمص"],
+  latakia: ["latakia", "lattakia", "lazkiye", "اللاذقية"],
+  hama: ["hama", "حماة", "حماه"],
+  tartous: ["tartous", "tartus", "طرطوس"],
+};
+
+function getGovernorateName(name, language, t) {
+  const normalizedName = String(name || "")
+    .toLowerCase()
+    .replace(/\s+(governorate|province)$/i, "")
+    .trim();
+  for (const [key, names] of Object.entries(GOVERNORATE_KEYS)) {
+    if (names.includes(normalizedName)) return t(`governorates.${key}`);
+  }
+  return name || t("unknownGovernorate");
+}
+
 function SectionHeading({ title, subtitle, aside }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
@@ -354,7 +330,7 @@ function SectionHeading({ title, subtitle, aside }) {
   );
 }
 
-function StatCard({ label, value, note, badge, change, changeType = "up", icon: Icon, spark, color, t, isUnavailable }) {
+function StatCard({ label, value, note, badge, change, changeType = "up", icon: Icon, spark, color, t, language, isUnavailable }) {
   const isPositive = changeType !== "down";
   return (
     <Card className="min-w-0 border-neutral-100 p-3.5 shadow-sm sm:p-4">
@@ -367,12 +343,14 @@ function StatCard({ label, value, note, badge, change, changeType = "up", icon: 
       <p className="mb-1 mt-2 text-[11px] font-bold text-neutral-500">{label}</p>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <p className="m-0 text-xl font-extrabold tracking-tight text-primary-900 sm:text-2xl">
-          {typeof value === "number" ? value.toLocaleString() : value}
+          {typeof value === "number"
+            ? value.toLocaleString(language === "en" ? "en-US" : "ar-SY")
+            : value}
         </p>
         {change !== undefined && (
           <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${isPositive ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
             {isPositive ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
-            {Math.abs(change)}% {isPositive ? t("growth") : t("weeklyChange")}
+            {Math.abs(change)}% {t("growth")}
           </span>
         )}
       </div>
@@ -410,77 +388,96 @@ export default function AdminOverview() {
     if (typeof value !== "string") return key;
     return value.replace(/\{\{(\w+)\}\}/g, (_, name) => String(options?.[name] ?? `{{${name}}}`));
   };
-  const [period, setPeriod] = useState("12m");
-  const summaryQuery = useQuery({
-    queryKey: ADMIN_SUMMARY_QUERY_KEY,
-    queryFn: async ({ signal }) => {
-      const summary = await getAdminSummary(signal);
-      const fields = [
-        "usersCount",
-        "purchaseOperationsCount",
-        "pendingSkillRequestsCount",
-        "warningsCount",
-      ];
-      if (
-        !summary ||
-        fields.some(
-          (field) =>
-            !Number.isFinite(Number(summary[field])) || Number(summary[field]) < 0,
-        )
-      ) {
-        throw new Error("The admin summary response is invalid.");
-      }
-      return summary;
-    },
-  });
+  const [period, setPeriod] = useState("30d");
+  const summaryQuery = useDashboardSummary(period);
+  const chartsQuery = useDashboardCharts(period);
+  const pendingActionsQuery = useDashboardPendingActions();
+  const activitiesQuery = useDashboardRecentActivities();
   const summary = summaryQuery.data;
-  const fallback = OVERVIEW_FALLBACK_DATA;
-  const currentUsers = summary?.usersCount ?? 0;
-  const currentDate = new Date();
-  const userGrowth = fallback.userGrowthFactors[period].map((factor, index, values) => {
-    const offset = values.length - index - 1;
-    const pointDate = period === "12m"
-      ? new Date(currentDate.getFullYear(), currentDate.getMonth() - offset, 1)
-      : new Date(
-          currentDate.getFullYear(),
-          currentDate.getMonth(),
-          currentDate.getDate() - offset * (period === "30d" ? 3 : 1),
-        );
-    return {
-      month: pointDate.toLocaleDateString(
-        language === "en" ? "en-US" : "ar-SY",
-        period === "12m" ? { month: "short" } : { month: "numeric", day: "numeric" },
-      ),
-      users: Math.round(currentUsers * factor),
-    };
-  });
+  const charts = chartsQuery.data;
+  const pendingActions = pendingActionsQuery.data;
+  const recentActivities = activitiesQuery.data?.items || [];
+  const currentUsers = summary?.users.total ?? 0;
+  const userGrowth = (charts?.userGrowth || []).map((item) => ({
+    month: formatPeriod(item.period, language),
+    users: item.count,
+  }));
   const updatedAt = summaryQuery.dataUpdatedAt
     ? new Date(summaryQuery.dataUpdatedAt)
-    : currentDate;
-  const lastUpdated = updatedAt.toLocaleTimeString(language === "en" ? "en-US" : "ar-SY", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const paymentData = period === "12m"
-    ? fallback.monthlyPayments
-    : fallback.periodPayments[period];
-  const payments = paymentData.map((item, index, values) => ({
+    : null;
+  const lastUpdated = updatedAt?.toLocaleTimeString(
+    language === "en" ? "en-US" : "ar-SY",
+    { hour: "2-digit", minute: "2-digit" },
+  );
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(
+    now.getMonth() + 1,
+  ).padStart(2, "0")}`;
+  const payments = (charts?.paymentVolume || []).map((item) => ({
     ...item,
-    label: period === "12m"
-      ? new Date(currentDate.getFullYear(), currentDate.getMonth() - (11 - index), 1).toLocaleDateString(
-          language === "en" ? "en-US" : "ar-SY",
-          { month: "short" },
-        )
-      : item.month,
-    fill: index === values.length - 1 ? COLORS.gold : COLORS.purple,
+    label: formatPeriod(item.period, language),
+    value: Number(item.amount),
+    fill: item.period === currentMonth ? COLORS.gold : COLORS.purple,
   }));
-  const pendingSkills = summary?.pendingSkillRequestsCount ?? 0;
+  const roles = charts?.userRolesDistribution;
+  const sessionTotal = roles
+    ? roles.teacherOnly + roles.learnerOnly + roles.both
+    : 0;
+  const sessionData = roles
+    ? [
+        { key: "teaching", value: roles.teacherOnly, color: COLORS.purple },
+        { key: "learning", value: roles.learnerOnly, color: COLORS.gold },
+        { key: "bothRoles", value: roles.both, color: COLORS.purpleLight },
+      ].map((item) => ({
+        ...item,
+        name: t(item.key),
+        percent:
+          sessionTotal === 0
+            ? 0
+            : Math.round((item.value / sessionTotal) * 100),
+      }))
+    : [];
+  const governorates = [...(charts?.teachersByGovernorate || [])]
+    .sort((left, right) => right.count - left.count)
+    .slice(0, 6);
+  const maxTeachers = Math.max(0, ...governorates.map((item) => item.count));
+  const journey = charts?.lessonJourney;
+  const journeyStages = journey
+    ? [
+        ["connectRequests", journey.connectRequests],
+        ["lessonsCreated", journey.lessonsCreated],
+        ["lessonsAccepted", journey.lessonsAccepted],
+        ["lessonsCompleted", journey.lessonsCompleted],
+      ].map(([key, value]) => ({
+        key,
+        value,
+        percent:
+          journey.connectRequests === 0
+            ? 0
+            : Math.round((value / journey.connectRequests) * 100),
+      }))
+    : [];
+  const activityRows = recentActivities.map((item, index) => ({
+    item,
+    ...(ACTIVITY_TYPES[item.type] || {
+      key: null,
+      icon: Activity,
+      tone: "neutral",
+    }),
+    id: `${item.type}-${item.referenceId ?? "none"}-${item.createdAt}-${index}`,
+  }));
   const stats = [
     {
       label: t("users"),
-      value: currentUsers,
-      note: summaryQuery.isError ? t("statsUnavailable") : undefined,
-      change: 11,
+      value: summary ? summary.users.total : "—",
+      note: summary
+        ? t("newUsersNote", { count: summary.users.newUsers.toLocaleString() })
+        : summaryQuery.isError
+          ? t("statsUnavailable")
+          : undefined,
+      change: summary?.users.growthPercentage ?? undefined,
+      changeType:
+        (summary?.users.growthPercentage ?? 0) >= 0 ? "up" : "down",
       icon: UsersRound,
       spark: userGrowth.map((item) => item.users),
       color: COLORS.purple,
@@ -488,55 +485,75 @@ export default function AdminOverview() {
     },
     {
       label: t("lessonsCompleted"),
-      value: fallback.completedLessons,
-      change: fallback.completedLessonsGrowth,
+      value: summary?.completedLessons.total ?? "—",
+      note: summaryQuery.isError ? t("statsUnavailable") : undefined,
       icon: BookOpenCheck,
-      spark: fallback.completedLessonsSpark,
+      spark: [],
       color: COLORS.green,
+      isUnavailable: summaryQuery.isError,
     },
     {
       label: t("connectRequests"),
-      value: fallback.connectRequests,
-      change: fallback.connectRequestsGrowth,
+      value: summary?.connectRequests.total ?? "—",
+      note: summaryQuery.isError ? t("statsUnavailable") : undefined,
       icon: MessageCircle,
-      spark: fallback.connectRequestsSpark,
+      spark: [],
       color: COLORS.blue,
+      isUnavailable: summaryQuery.isError,
     },
     {
       label: t("openDisputes"),
-      value: fallback.openDisputes,
-      change: fallback.disputeWeeklyChange,
-      changeType: "down",
+      value: summary?.openDisputes.total ?? "—",
+      note: summaryQuery.isError ? t("statsUnavailable") : undefined,
       icon: Scale,
-      spark: fallback.disputeSpark,
+      spark: [],
       color: COLORS.red,
+      isUnavailable: summaryQuery.isError,
     },
     {
       label: t("pendingSkills"),
-      value: pendingSkills,
+      value: summary?.pendingSkillRequests.total ?? "—",
       note: summaryQuery.isError ? t("statsUnavailable") : undefined,
-      badge: summaryQuery.isError ? undefined : t("reviewNeeded"),
+      badge: summary ? t("reviewNeeded") : undefined,
       icon: Languages,
-      spark: fallback.pendingSkillsSpark,
+      spark: [],
       color: COLORS.purpleLight,
       isUnavailable: summaryQuery.isError,
     },
     {
       label: t("totalPayments"),
-      value: fallback.totalPaymentsSyp.toLocaleString(),
-      note: `${(summary?.purchaseOperationsCount ?? 0).toLocaleString()} ${t("purchaseOperations")} · ${t("currency")}`,
-      change: fallback.paymentGrowth,
+      value: summary
+        ? `${summary.totalPayments.amount.toLocaleString(language === "en" ? "en-US" : "ar-SY")} ${t("currency")}`
+        : "—",
+      note: summary
+        ? `${summary.totalPayments.count.toLocaleString(language === "en" ? "en-US" : "ar-SY")} ${t("purchaseOperations")}`
+        : summaryQuery.isError
+          ? t("statsUnavailable")
+          : undefined,
       icon: CircleDollarSign,
-      spark: fallback.paymentSpark,
+      spark: payments.map((item) => item.value),
       color: COLORS.gold,
+      isUnavailable: summaryQuery.isError,
     },
   ];
-  const sessionTotal = fallback.sessionMix.reduce((sum, item) => sum + item.value, 0);
-  const sessionData = fallback.sessionMix.map((item) => ({
-    ...item,
-    name: t(item.key),
-  }));
-  const maxTeachers = Math.max(...fallback.teachersByGovernorate.map((item) => item.count));
+  const queryErrors = [
+    summaryQuery.isError && {
+      key: "statsError",
+      error: summaryQuery.error,
+    },
+    chartsQuery.isError && {
+      key: "chartsError",
+      error: chartsQuery.error,
+    },
+    pendingActionsQuery.isError && {
+      key: "pendingActionsError",
+      error: pendingActionsQuery.error,
+    },
+    activitiesQuery.isError && {
+      key: "activitiesError",
+      error: activitiesQuery.error,
+    },
+  ].filter(Boolean);
 
   return (
     <main
@@ -571,9 +588,13 @@ export default function AdminOverview() {
             </div>
             <p className="m-0 inline-flex items-center gap-1.5 text-[10px] text-white/70">
               <Clock3 size={12} aria-hidden="true" />
-              {t("updated")} {lastUpdated}
+              {t("updated")} {lastUpdated || "—"}
               <span className="mx-1 h-1 w-1 rounded-full bg-emerald-300" />
-              {summaryQuery.isPending ? t("loading") : summaryQuery.isError ? t("statsUnavailable") : t("live")}
+              {summaryQuery.isPending
+                ? t("loading")
+                : summaryQuery.isError
+                  ? t("statsUnavailable")
+                  : t("live")}
             </p>
           </div>
         </div>
@@ -581,13 +602,19 @@ export default function AdminOverview() {
 
       <section aria-label={t("stats")} className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         {stats.map((stat) => (
-          <StatCard key={stat.label} {...stat} t={t} />
+          <StatCard key={stat.label} {...stat} t={t} language={language} />
         ))}
       </section>
 
-      {summaryQuery.isError && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
-          {t("statsError", { message: translateServerMessage(summaryQuery.error.message, true) })}
+      {queryErrors.length > 0 && (
+        <div role="alert" className="space-y-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          {queryErrors.map(({ key, error }) => (
+            <p key={key} className="m-0">
+              {t(key, {
+                message: translateServerMessage(error.message, true),
+              })}
+            </p>
+          ))}
         </div>
       )}
 
@@ -595,25 +622,34 @@ export default function AdminOverview() {
         <Card className="min-w-0 border-neutral-100 p-4 shadow-sm sm:p-5">
           <SectionHeading title={t("userGrowth")} subtitle={t(`periodDescriptions.${period}`)} aside={<span className="rounded-full bg-primary-50 px-2.5 py-1 text-[9px] font-bold text-primary-700">{t(`periods.${period}`)}</span>} />
           <div className="h-56 w-full sm:h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={userGrowth} margin={{ top: 16, right: 6, left: -18, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={COLORS.purple} stopOpacity={0.28} />
-                    <stop offset="95%" stopColor={COLORS.purple} stopOpacity={0.015} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke={COLORS.grid} vertical={false} />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: COLORS.muted, fontSize: 10 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: COLORS.muted, fontSize: 9 }} />
-                <Tooltip content={<ChartTooltip />} />
-                <Area type="monotone" dataKey="users" stroke={COLORS.purple} strokeWidth={2.5} fill="url(#userGrowthFill)" activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2, fill: COLORS.gold }} />
-              </AreaChart>
-            </ResponsiveContainer>
+            {charts && userGrowth.length === 0 ? (
+              <div className="grid h-full place-items-center text-xs text-neutral-400">
+                {t("noChartData")}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={userGrowth} margin={{ top: 16, right: 6, left: -18, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={COLORS.purple} stopOpacity={0.28} />
+                      <stop offset="95%" stopColor={COLORS.purple} stopOpacity={0.015} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke={COLORS.grid} vertical={false} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: COLORS.muted, fontSize: 10 }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: COLORS.muted, fontSize: 9 }} />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Area type="monotone" dataKey="users" stroke={COLORS.purple} strokeWidth={2.5} fill="url(#userGrowthFill)" activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2, fill: COLORS.gold }} />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </div>
           <div className="mt-1 flex justify-end">
             <span className="inline-flex items-center gap-1 rounded-lg bg-primary-700 px-2.5 py-1 text-[10px] font-extrabold text-white">
-              {currentUsers.toLocaleString()} <span className="h-1.5 w-1.5 rounded-full bg-accent-400" />
+              {summary
+                ? currentUsers.toLocaleString(language === "en" ? "en-US" : "ar-SY")
+                : "—"}{" "}
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-400" />
             </span>
           </div>
         </Card>
@@ -630,7 +666,7 @@ export default function AdminOverview() {
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-extrabold text-primary-900">{sessionTotal.toLocaleString()}</span>
+              <span className="text-2xl font-extrabold text-primary-900">{sessionTotal.toLocaleString(language === "en" ? "en-US" : "ar-SY")}</span>
               <span className="mt-0.5 text-[10px] text-neutral-500">{t("sessions")}</span>
             </div>
           </div>
@@ -657,47 +693,58 @@ export default function AdminOverview() {
                 <CartesianGrid stroke={COLORS.grid} vertical={false} />
                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: COLORS.muted, fontSize: 9 }} />
                 <YAxis hide />
-                <Tooltip content={<ChartTooltip formatter={(value) => `${value}M ${t("currency")}`} />} />
+                <Tooltip content={<ChartTooltip formatter={(value) => `${Number(value).toLocaleString(language === "en" ? "en-US" : "ar-SY")} ${t("currency")}`} />} />
                 <Bar dataKey="value" radius={[5, 5, 0, 0]} maxBarSize={18}>
-                  {payments.map((item) => <Cell key={item.month} fill={item.fill} />)}
+                  {payments.map((item) => <Cell key={item.period} fill={item.fill} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mb-0 mt-1 text-end text-base font-extrabold text-primary-900">
-            {payments.at(-1).value.toFixed(1)}M <span className="text-[10px] text-neutral-500">{t("currency")}</span>
-          </p>
+          {payments.length > 0 ? (
+            <p className="mb-0 mt-1 text-end text-base font-extrabold text-primary-900">
+              {payments.at(-1).value.toLocaleString(language === "en" ? "en-US" : "ar-SY")}{" "}
+              <span className="text-[10px] text-neutral-500">{t("currency")}</span>
+            </p>
+          ) : charts ? (
+            <p className="mb-0 mt-1 text-center text-xs text-neutral-400">{t("noChartData")}</p>
+          ) : <div className="mt-1 h-6" />}
         </Card>
 
         <Card className="min-w-0 border-neutral-100 p-4 shadow-sm sm:p-5">
           <SectionHeading title={t("teachersByGovernorate")} subtitle={t("topSix")} aside={<UsersRound size={16} className="text-primary-600" aria-hidden="true" />} />
           <div className="space-y-3.5 pt-1">
-            {fallback.teachersByGovernorate.map((item) => (
-              <div key={item.key} className="grid grid-cols-[2rem_minmax(0,1fr)_2.3rem] items-center gap-2">
-                <span className="text-[9px] font-bold text-neutral-500">{item.count}</span>
+            {governorates.map((item) => (
+              <div key={item.governorateId ?? item.governorateName} className="grid grid-cols-[2rem_minmax(0,1fr)_2.3rem] items-center gap-2">
+                <span className="text-[9px] font-bold text-neutral-500">{item.count.toLocaleString(language === "en" ? "en-US" : "ar-SY")}</span>
                 <div className="h-2 overflow-hidden rounded-full bg-primary-50">
-                  <div className="h-full rounded-full bg-primary-500" style={{ width: `${(item.count / maxTeachers) * 100}%` }} />
+                  <div className="h-full rounded-full bg-primary-500" style={{ width: `${maxTeachers === 0 ? 0 : (item.count / maxTeachers) * 100}%` }} />
                 </div>
-                <span className="truncate text-[9px] font-semibold text-neutral-600">{t(`governorates.${item.key}`)}</span>
+                <span className="truncate text-[9px] font-semibold text-neutral-600">{getGovernorateName(item.governorateName, language, t)}</span>
               </div>
             ))}
+            {charts && governorates.length === 0 && (
+              <p className="m-0 text-center text-xs text-neutral-400">{t("noChartData")}</p>
+            )}
           </div>
         </Card>
 
         <Card className="min-w-0 border-neutral-100 p-4 shadow-sm sm:p-5">
           <SectionHeading title={t("lessonJourney")} subtitle={t("conversion")} aside={<Activity size={16} className="text-primary-600" aria-hidden="true" />} />
           <div className="space-y-2.5 pt-1">
-            {fallback.lessonFunnel.map((item, index) => {
-              const widths = [100, 82, 68, 56];
+            {journeyStages.map((item, index) => {
+              const width = Math.min(100, Math.max(28, item.percent));
               return (
                 <div key={item.key} className="flex justify-center">
-                  <div className="flex h-8 items-center justify-between gap-2 rounded-lg px-2.5 text-[9px] font-bold text-white" style={{ width: `${widths[index]}%`, backgroundColor: index === 0 ? "#7a3daf" : `rgba(113, 56, 168, ${0.88 - index * 0.12})` }}>
+                  <div className="flex h-8 items-center justify-between gap-2 rounded-lg px-2.5 text-[9px] font-bold text-white" style={{ width: `${width}%`, backgroundColor: index === 0 ? "#7a3daf" : `rgba(113, 56, 168, ${0.88 - index * 0.12})` }}>
                     <span className="truncate">{t(`stages.${item.key}`)}</span>
-                    <span className="shrink-0 rounded-full bg-white/15 px-1.5 py-0.5">{item.percent}% · {item.value.toLocaleString()}</span>
+                    <span className="shrink-0 rounded-full bg-white/15 px-1.5 py-0.5">{item.percent}% · {item.value.toLocaleString(language === "en" ? "en-US" : "ar-SY")}</span>
                   </div>
                 </div>
               );
             })}
+            {charts && journeyStages.length === 0 && (
+              <p className="m-0 text-center text-xs text-neutral-400">{t("noChartData")}</p>
+            )}
           </div>
         </Card>
       </section>
@@ -706,49 +753,61 @@ export default function AdminOverview() {
         <Card className="min-w-0 border-neutral-100 p-4 shadow-sm sm:p-5">
           <SectionHeading title={t("recentActivity")} subtitle={t("latestActions")} aside={<CalendarCheck size={16} className="text-primary-600" aria-hidden="true" />} />
           <ul className="m-0 list-none divide-y divide-neutral-100 p-0">
-            {fallback.activities.map(({ key, detail, time, icon: Icon, tone }) => {
+            {activityRows.map(({ id, item, key, icon: Icon, tone }) => {
               const toneClasses = {
                 purple: "bg-primary-50 text-primary-700",
                 green: "bg-emerald-50 text-emerald-700",
                 gold: "bg-amber-50 text-amber-700",
                 red: "bg-rose-50 text-rose-700",
                 blue: "bg-sky-50 text-sky-700",
+                neutral: "bg-neutral-100 text-neutral-600",
               };
               return (
-                <li key={key} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                <li key={id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${toneClasses[tone]}`}>
                     <Icon size={15} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[11px] font-bold text-primary-900">{t(`activities.${key}`)}</span>
-                    <span className="mt-0.5 block truncate text-[9px] text-neutral-500">{t(`activities.${detail}`)}</span>
+                    <span className="block truncate text-[11px] font-bold text-primary-900">
+                      {key ? t(`activities.${key}`) : t("unknownActivity")}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[9px] text-neutral-500">
+                      {item.referenceId === null || item.referenceId === undefined
+                        ? "—"
+                        : t("activityReference", { id: item.referenceId })}
+                    </span>
                   </span>
                   <time className="shrink-0 text-[9px] text-neutral-400">
-                    {time.endsWith("h") ? t("hoursAgo", { time: time.slice(0, -1) }) : t("minutesAgo", { time: time.slice(0, -1) })}
+                    {formatRelativeTime(item.createdAt, language)}
                   </time>
                 </li>
               );
             })}
+            {activitiesQuery.data && activityRows.length === 0 && (
+              <li className="py-4 text-center text-xs text-neutral-400">
+                {t("noRecentActivity")}
+              </li>
+            )}
           </ul>
         </Card>
 
         <Card className="min-w-0 border-neutral-100 p-4 shadow-sm sm:p-5">
           <SectionHeading title={t("adminActions")} subtitle={t("itemsNeedReview")} aside={<BadgeAlert size={16} className="text-accent-600" aria-hidden="true" />} />
           <ul className="m-0 list-none space-y-2 p-0">
-            {fallback.actions.map(({ key, icon: Icon, path }) => {
+            {ACTIONS.map(({ key, icon: Icon, path }) => {
               const value = key === "skills"
-                ? (summary?.pendingSkillRequestsCount ?? 0)
+                ? pendingActions?.pendingSkillRequests
                 : key === "disputes"
-                  ? fallback.openDisputes
-                  : fallback.unconfirmedWarnings;
+                  ? pendingActions?.openDisputes
+                  : pendingActions?.frequentWarningsUsers;
+              const count = value === undefined
+                ? "—"
+                : value.toLocaleString(language === "en" ? "en-US" : "ar-SY");
               const countLabel = key === "skills"
-                ? t("pendingSkillsCount", { count: value })
+                ? t("pendingSkillsCount", { count })
                 : key === "disputes"
-                  ? t("openDisputesCount", { count: value })
-                  : t("unconfirmedWarningsCount", { count: value });
-              const warningTotal = key === "warnings" && summary
-                ? t("warningsTotal", { count: summary.warningsCount.toLocaleString() })
-                : "";
+                  ? t("openDisputesCount", { count })
+                  : t("frequentWarningsUsersCount", { count });
               return (
                 <li key={key} className="flex items-center gap-2.5 rounded-xl bg-primary-50/80 p-2.5">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-primary-700 shadow-sm">
@@ -757,7 +816,6 @@ export default function AdminOverview() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[10px] font-bold text-primary-900">{t(`actions.${key}`)}</span>
                     <span className="mt-0.5 block text-[9px] text-neutral-500">{countLabel}</span>
-                    {warningTotal && <span className="mt-0.5 block text-[8px] text-neutral-400">{warningTotal}</span>}
                   </span>
                   <Link to={path} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary-700 px-2 py-1.5 text-[9px] font-extrabold text-white transition hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-primary-600">
                     {t("review")}
@@ -770,10 +828,6 @@ export default function AdminOverview() {
         </Card>
       </section>
 
-      <p className="m-0 px-1 text-center text-[9px] leading-5 text-neutral-400">
-        <CircleDollarSign size={11} className="me-1 inline-block align-[-2px]" aria-hidden="true" />
-        {t("mockNote")}
-      </p>
     </main>
   );
 }

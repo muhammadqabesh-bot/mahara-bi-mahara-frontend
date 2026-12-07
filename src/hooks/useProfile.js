@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "./useAuth";
 import {
   addUserSkill,
   createProfileSkillRequest,
@@ -9,6 +11,55 @@ import {
   saveMockProfile,
   updateMyProfile,
 } from "../api/profile.api";
+
+function getSyncedUser(user, profile) {
+  const fullName = profile.fullName || user?.fullName || user?.FullName || "";
+  const profileImage =
+    profile.profileImage ?? user?.profileImage ?? user?.ProfileImage ?? "";
+  const phoneNumber =
+    profile.phoneNumber || user?.phoneNumber || user?.PhoneNumber || "";
+  const governorate =
+    profile.governorate || user?.governorate || user?.Governorate || "";
+  const address = profile.address || user?.address || user?.Address || "";
+  const bio = profile.bio || user?.bio || user?.Bio || "";
+
+  return {
+    ...(user || {}),
+    fullName,
+    FullName: fullName,
+    profileImage,
+    ProfileImage: profileImage,
+    phoneNumber,
+    PhoneNumber: phoneNumber,
+    governorate,
+    Governorate: governorate,
+    address,
+    Address: address,
+    bio,
+    Bio: bio,
+  };
+}
+
+function syncAuthUser(updateUser, user, profile) {
+  if (!profile || typeof updateUser !== "function") return;
+  const nextUser = getSyncedUser(user, profile);
+  const fields = [
+    "fullName",
+    "FullName",
+    "profileImage",
+    "ProfileImage",
+    "phoneNumber",
+    "PhoneNumber",
+    "governorate",
+    "Governorate",
+    "address",
+    "Address",
+    "bio",
+    "Bio",
+  ];
+  if (fields.every((field) => user?.[field] === nextUser[field])) return;
+  updateUser(nextUser);
+}
 
 function updateProfileData(profile, action) {
   switch (action.type) {
@@ -96,7 +147,8 @@ async function sendActionToApi(action) {
 }
 
 export function useProfile(options = {}) {
-  return useQuery({
+  const { user, updateUser } = useAuth();
+  const query = useQuery({
     queryKey: PROFILE_QUERY_KEY,
     queryFn: async ({ signal }) => {
       try {
@@ -113,10 +165,19 @@ export function useProfile(options = {}) {
     },
     enabled: options.enabled ?? true,
   });
+
+  useEffect(() => {
+    if (query.data?.source === "api") {
+      syncAuthUser(updateUser, user, query.data.profile);
+    }
+  }, [query.data, updateUser, user]);
+
+  return query;
 }
 
 export function useProfileMutation() {
   const queryClient = useQueryClient();
+  const { user, updateUser } = useAuth();
 
   return useMutation({
     mutationFn: async (action) => {
@@ -178,7 +239,8 @@ export function useProfileMutation() {
     onSuccess: (result) => {
       queryClient.setQueryData(PROFILE_QUERY_KEY, result);
       if (result.source === "api") {
-        queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+        syncAuthUser(updateUser, user, result.profile);
+        return queryClient.invalidateQueries({ queryKey: ["profile"] });
       }
     },
   });

@@ -16,25 +16,9 @@ import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { useRegistration } from "../../hooks/useRegistration";
 import { useRegister } from "../../hooks/useRegister";
+import { useAllSkills } from "../../hooks/useAllSkills";
 import { translateServerMessage } from "../../utils/translateServerMessage";
 
-const skillKeys = [
-  "english",
-  "arabic",
-  "python",
-  "javascript",
-  "graphicDesign",
-  "photography",
-];
-
-const skillIds = {
-  english: 1,
-  arabic: 2,
-  python: 3,
-  javascript: 4,
-  graphicDesign: 5,
-  photography: 6,
-};
 const experienceLevels = [1, 2, 3, 4];
 const initialSkillsState = {
   teaching: [],
@@ -112,16 +96,18 @@ function skillsReducer(state, action) {
   }
 }
 
-function getSkillLabel(skill, t) {
-  return skill.startsWith("other:")
-    ? skill.slice(6)
-    : t(`registerProfilePage.skills.${skill}`);
+function getSkillLabel(skillId, skills) {
+  const skill = skills.find((item) => String(item.id) === String(skillId));
+  return skill?.name || String(skillId);
 }
 
 function SkillPicker({
   id,
   title,
   placeholder,
+  skillOptions,
+  skillsLoading,
+  skillsError,
   type,
   selectedSkills,
   onSelectionChange,
@@ -239,12 +225,12 @@ function SkillPicker({
                   key={skill}
                   className="inline-flex items-center gap-1 rounded-full bg-[#d9cce3] px-2.5 py-1 text-[9px] text-primary-800"
                 >
-                  {getSkillLabel(skill, t)}
+                  {getSkillLabel(skill, skillOptions)}
                   <button
                     type="button"
                     onClick={() => toggleSkill(skill)}
                     aria-label={t("registerProfilePage.removeSkill", {
-                      skill: getSkillLabel(skill, t),
+                      skill: getSkillLabel(skill, skillOptions),
                     })}
                     className="rounded-full text-primary-800 hover:text-error focus-visible:outline-2 focus-visible:outline-primary-600"
                   >
@@ -280,14 +266,15 @@ function SkillPicker({
             className="absolute inset-x-0 top-[calc(100%+5px)] z-20 max-h-64 overflow-y-auto rounded-lg border border-[#ded3e8] bg-white p-2 shadow-lg"
           >
             <div className="grid grid-cols-2 gap-1">
-              {skillKeys.map((skill) => {
-                const isSelected = selectedSkills.includes(skill);
+              {skillOptions.map((skill) => {
+                const skillId = String(skill.id);
+                const isSelected = selectedSkills.includes(skillId);
                 return (
                   <label
-                    key={skill}
+                    key={skill.id}
                     className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[10px] text-neutral-800 hover:bg-primary-50"
                   >
-                    <span>{t(`registerProfilePage.skills.${skill}`)}</span>
+                    <span>{skill.name}</span>
                     <span className="flex items-center gap-1">
                       {isSelected && (
                         <Check
@@ -299,7 +286,7 @@ function SkillPicker({
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        onChange={() => toggleSkill(skill)}
+                        onChange={() => toggleSkill(skillId)}
                         className="accent-primary-600"
                       />
                     </span>
@@ -307,6 +294,16 @@ function SkillPicker({
                 );
               })}
             </div>
+            {skillsLoading && (
+              <p role="status" className="m-0 mt-2 text-[10px] text-neutral-500">
+                {t("registerProfilePage.loading")}
+              </p>
+            )}
+            {skillsError && (
+              <p role="alert" className="m-0 mt-2 text-[10px] text-error">
+                {skillsError}
+              </p>
+            )}
             <label className="mt-2 flex cursor-pointer items-center gap-2 border-t border-neutral-100 px-2 pt-2 text-[10px] font-semibold text-primary-700">
               <input
                 type="checkbox"
@@ -412,6 +409,8 @@ function SkillPicker({
 export default function RegisterProfile() {
   const { t, i18n } = useTranslation();
   const { accountData, queueSkillRequest } = useRegistration();
+  const skillsQuery = useAllSkills();
+  const skillOptions = skillsQuery.data || [];
   const direction = i18n.dir(i18n.language);
   const [step, setStep] = useState(1);
   const [skills, dispatchSkills] = useReducer(
@@ -527,11 +526,11 @@ export default function RegisterProfile() {
       Bio: formData.bio,
       Address: formData.address,
       SeekSkills: skills.learning.map((skill) => ({
-        SkillId: skillIds[skill],
+        SkillId: Number(skill),
         ExperienceLevel: 1,
       })),
       OfferSkills: skills.teaching.map((skill) => ({
-        SkillId: skillIds[skill],
+        SkillId: Number(skill),
         ExperienceLevel: Number(skills.teachingDetails[skill].experienceLevel),
         HourlyRate: Number(skills.teachingDetails[skill].hourlyRate),
       })),
@@ -640,6 +639,11 @@ export default function RegisterProfile() {
               id="profile-teaching-skills"
               title={t("registerProfilePage.teachingSkillsLabel")}
               placeholder={t("registerProfilePage.skillsPlaceholder")}
+              skillOptions={skillOptions}
+              skillsLoading={skillsQuery.isPending}
+              skillsError={skillsQuery.isError
+                ? translateServerMessage(skillsQuery.error.message, true)
+                : ""}
               type={2}
               selectedSkills={skills.teaching}
               onSelectionChange={updateTeachingSkills}
@@ -659,7 +663,7 @@ export default function RegisterProfile() {
                   className="grid grid-cols-2 gap-2 rounded-lg border border-primary-100 bg-primary-50/50 p-2"
                 >
                   <p className="col-span-2 m-0 truncate text-[10px] font-semibold text-primary-800">
-                    {getSkillLabel(skill, t)}
+                    {getSkillLabel(skill, skillOptions)}
                   </p>
                   <label className="flex flex-col gap-1 text-[9px] text-neutral-700">
                     {t("registerProfilePage.experienceLevelLabel")}
@@ -726,6 +730,11 @@ export default function RegisterProfile() {
               id="profile-learning-skills"
               title={t("registerProfilePage.learningSkillsLabel")}
               placeholder={t("registerProfilePage.learningSkillsPlaceholder")}
+              skillOptions={skillOptions}
+              skillsLoading={skillsQuery.isPending}
+              skillsError={skillsQuery.isError
+                ? translateServerMessage(skillsQuery.error.message, true)
+                : ""}
               type={1}
               selectedSkills={skills.learning}
               onQueueRequest={queueSkillRequest}

@@ -14,6 +14,7 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import SkillCard from "../../components/ui/SkillCard";
 import { useAuth } from "../../hooks/useAuth";
+import { useProfile } from "../../hooks/useProfile";
 import ClockIcon from "../../assets/icons/ClockLanding.png";
 import RocketIcon from "../../assets/icons/Roket.svg";
 import TeacherAvatar from "../../components/ui/TeacherAvatar";
@@ -68,7 +69,14 @@ function StatItem({ icon: Icon, label, value }) {
 }
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  const profileQuery = useProfile();
+  const profile = profileQuery.data?.profile;
+  const displayName =
+    profile?.fullName ||
+    authUser?.fullName ||
+    authUser?.FullName ||
+    "محمد";
   const navigate = useNavigate();
   const dashboardStats = useDashboardStats();
   const stats = dashboardStats.data;
@@ -128,7 +136,7 @@ export default function Home() {
             />
             <div className="col-start-2 row-start-1 min-w-0 sm:col-start-2">
               <h1 className="m-0 text-[22px] font-extrabold leading-tight sm:text-[32px]">
-                أهلاً {user?.FullName || "محمد"}
+                أهلاً {displayName}
               </h1>
               <p className="mb-0 mt-2 text-[10px] leading-5 text-white/70 sm:mt-3 sm:text-sm">
                 استمر في تعليمك وتعلّمك للمهارات واكسب المزيد

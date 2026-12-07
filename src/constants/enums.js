@@ -51,6 +51,19 @@ export const WarningType = Object.freeze({
   Other: 5,
 });
 
+export const DisputeStatus = Object.freeze({
+  Open: 1,
+  UnderReview: 2,
+  Resolved: 3,
+});
+
+export const DisputeAIPriority = Object.freeze({
+  Critical: "Critical",
+  High: "High",
+  Medium: "Medium",
+  Low: "Low",
+});
+
 export function normalizeSkillRequestStatus(status) {
   return normalizeEnumStatus(status, SkillRequestStatus);
 }

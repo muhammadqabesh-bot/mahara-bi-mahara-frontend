@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { registerRequest } from "../api/auth.api";
 import { useRegistration } from "./useRegistration";
@@ -14,11 +14,13 @@ export function useRegister() {
     setSkillRequestSyncError,
   } = useRegistration();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: registerRequest,
     onSuccess: async (data) => {
       if (data?.accessToken && data?.user) {
+        queryClient.clear();
         login(data.user, data.accessToken);
         const { failedRequests, errors } =
           await syncPendingSkillRequests(pendingSkillRequests);

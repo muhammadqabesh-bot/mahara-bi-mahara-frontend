@@ -27,6 +27,7 @@ import {
   useRescheduleLesson,
 } from "../../hooks/useLessons";
 import { useCreateReview } from "../../hooks/useReviews";
+import { useOpenLessonDispute } from "../../hooks/useDisputes";
 import { useMyConnectRequests } from "../../hooks/useConnectRequests";
 import { useProfile } from "../../hooks/useProfile";
 import { translateServerMessage } from "../../utils/translateServerMessage";
@@ -71,6 +72,7 @@ export default function Bookings() {
   const cancelMutation = useCancelLesson();
   const rescheduleMutation = useRescheduleLesson();
   const reviewMutation = useCreateReview();
+  const openDisputeMutation = useOpenLessonDispute();
   const acceptedRequestsQuery = useMyConnectRequests(
     { direction: "received", page: 1, limit: 100 },
     { enabled: dialog?.type === "create" },
@@ -117,7 +119,8 @@ export default function Bookings() {
     acceptMutation.isPending ||
     confirmMutation.isPending ||
     cancelMutation.isPending ||
-    rescheduleMutation.isPending;
+    rescheduleMutation.isPending ||
+    openDisputeMutation.isPending;
 
   const updateNotice = (message, type = "success") =>
     setNotice({ message, type });
@@ -180,17 +183,43 @@ export default function Bookings() {
       type: "dispute",
       booking,
       value: {
-        reason: t("bookings.disputeReasons.noShow"),
         description: "",
-        evidenceName: "",
       },
     });
   };
 
-  const submitUnavailableAction = (event) => {
+  const submitDispute = async (event) => {
     event.preventDefault();
-    setDialog(null);
-    updateNotice(t("bookings.actionNotAvailable"), "info");
+    const { booking, value } = dialog;
+    const description = value.description.trim();
+    if (!description || description.length > 1000) {
+      setDialog((current) =>
+        current?.type === "dispute"
+          ? { ...current, actionError: t("bookings.invalidDisputeDescription") }
+          : current,
+      );
+      return;
+    }
+
+    try {
+      const result = await openDisputeMutation.mutateAsync({
+        lessonId: booking.id,
+        description,
+      });
+      setDialog(null);
+      updateNotice(
+        result.feedbackMessage || t("bookings.disputeOpenedFeedback"),
+      );
+    } catch (error) {
+      setDialog((current) =>
+        current?.type === "dispute"
+          ? {
+              ...current,
+              actionError: translateServerMessage(error.message, true),
+            }
+          : current,
+      );
+    }
   };
 
   const submitReview = async (event) => {
@@ -616,9 +645,11 @@ export default function Bookings() {
         <DisputeLessonModal
           booking={dialog.booking}
           value={dialog.value}
+          error={dialog.actionError}
+          isPending={openDisputeMutation.isPending}
           onChange={setDialogValue}
           onClose={() => setDialog(null)}
-          onSubmit={submitUnavailableAction}
+          onSubmit={submitDispute}
         />
       )}
     </main>

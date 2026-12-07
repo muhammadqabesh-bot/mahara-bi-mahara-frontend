@@ -20,7 +20,6 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
-import { useAuth } from "../../hooks/useAuth";
 import { useProfile, useProfileMutation } from "../../hooks/useProfile";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -31,8 +30,8 @@ import TeacherAvatar from "../../components/ui/TeacherAvatar";
 import {
   PROFILE_GOVERNORATES,
   PROFILE_LANGUAGES,
-  PROFILE_SKILL_CATALOG,
 } from "../../api/profile.api";
+import { useAllSkills } from "../../hooks/useAllSkills";
 import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const EXPERIENCE_LABEL_KEYS = {
@@ -57,11 +56,11 @@ function getExperienceLabel(level, t) {
   return key ? t(key) : t("profile.unknown");
 }
 
-function getSkillName(skill, t) {
+function getSkillName(skill, t, skillCatalog) {
   return (
     skill.skillName ||
     skill.SkillName ||
-    PROFILE_SKILL_CATALOG.find(
+    skillCatalog.find(
       (item) => String(item.id) === String(skill.skillId ?? skill.SkillId),
     )?.name ||
     t("profile.skill")
@@ -143,7 +142,7 @@ function FormField({ id, label, value, onChange, ...inputProps }) {
   );
 }
 
-function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd, t }) {
+function SkillList({ title, description, type, skills, skillCatalog, onEdit, onDelete, onAdd, t }) {
   const isOffer = type === "OFFER";
   const Icon = isOffer ? BookOpen : Globe;
 
@@ -180,7 +179,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd, 
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="m-0 truncate text-sm font-bold text-neutral-800">
-                      {getSkillName(skill, t)}
+                      {getSkillName(skill, t, skillCatalog)}
                     </h3>
                     <p className="mb-0 mt-1 text-xs text-neutral-600">
                       {t("profile.experienceLevel", { level: getExperienceLabel(skill.experienceLevel, t) })}
@@ -200,7 +199,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd, 
                       type="button"
                       variant="ghostSoft"
                       size="icon"
-                      aria-label={t("profile.editSkillAria", { skill: getSkillName(skill, t) })}
+                      aria-label={t("profile.editSkillAria", { skill: getSkillName(skill, t, skillCatalog) })}
                       onClick={() => onEdit(type, skill)}
                       className="h-9 w-9 text-primary-700"
                     >
@@ -210,7 +209,7 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd, 
                       type="button"
                       variant="ghostSoft"
                       size="icon"
-                      aria-label={t("profile.deleteSkillAria", { skill: getSkillName(skill, t) })}
+                      aria-label={t("profile.deleteSkillAria", { skill: getSkillName(skill, t, skillCatalog) })}
                       title={
                         cannotRemoveLast
                           ? t("profile.seekSkillRequired")
@@ -244,8 +243,8 @@ function SkillList({ title, description, type, skills, onEdit, onDelete, onAdd, 
 
 export default function Profile() {
   const { t, i18n } = useTranslation();
-  const { user, updateUser } = useAuth();
   const profileQuery = useProfile();
+  const skillsQuery = useAllSkills();
   const profileMutation = useProfileMutation();
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState("");
@@ -257,6 +256,7 @@ export default function Profile() {
     password: "",
   });
   const profile = profileQuery.data?.profile;
+  const skillCatalog = skillsQuery.data || [];
   const languages = getLanguageItems(profile?.languages);
   const socialLinks = getSocialItems(profile?.socialLinks, t);
 
@@ -284,14 +284,6 @@ export default function Profile() {
           ? translateServerMessage(result.message, false)
           : successText,
       );
-      if (result.profile && updateUser) {
-        updateUser({
-          ...(user || {}),
-          FullName: result.profile.fullName,
-          ProfileImage: result.profile.profileImage,
-          PhoneNumber: result.profile.phoneNumber,
-        });
-      }
       return true;
     } catch (error) {
       setNotice(
@@ -317,7 +309,7 @@ export default function Profile() {
 
   const removeSkill = async (type, skill) => {
     if (type === "SEEK" && profile.seekSkills.length <= 1) return;
-    if (!window.confirm(t("profile.deleteSkillConfirm", { skill: getSkillName(skill, t) }))) return;
+    if (!window.confirm(t("profile.deleteSkillConfirm", { skill: getSkillName(skill, t, skillCatalog) }))) return;
     await saveAction(
       { type: "delete-skill", payload: { id: skill.id, type } },
       t("profile.skillDeleted"),
@@ -335,7 +327,7 @@ export default function Profile() {
 
   const submitSkill = async (event) => {
     event.preventDefault();
-    const selected = PROFILE_SKILL_CATALOG.find(
+    const selected = skillCatalog.find(
       (skill) => String(skill.id) === String(skillDraft.skillId),
     );
     if (!selected) {
@@ -667,6 +659,7 @@ export default function Profile() {
             title={t("profile.offerSkills")}
             description={t("profile.offerDescription")}
             skills={profile.offerSkills}
+            skillCatalog={skillCatalog}
             onEdit={openSkillEditor}
             onDelete={removeSkill}
             onAdd={openSkillEditor}
@@ -677,6 +670,7 @@ export default function Profile() {
             title={t("profile.seekSkills")}
             description={t("profile.seekDescription")}
             skills={profile.seekSkills}
+            skillCatalog={skillCatalog}
             onEdit={openSkillEditor}
             onDelete={removeSkill}
             onAdd={openSkillEditor}
@@ -1145,12 +1139,17 @@ export default function Profile() {
                 className="h-12 w-full rounded-xl border-[1.5px] border-[#d9cfe6] bg-surface px-3 text-base text-text-main focus:border-primary-600 focus:outline-none disabled:bg-neutral-100"
               >
                 <option value="">{t("profile.chooseSkill")}</option>
-                {PROFILE_SKILL_CATALOG.map((skill) => (
+                {skillCatalog.map((skill) => (
                   <option key={skill.id} value={skill.id}>
                     {skill.name}
                   </option>
                 ))}
               </select>
+              {skillsQuery.isError && (
+                <p role="alert" className="mb-0 mt-2 text-xs text-error">
+                  {translateServerMessage(skillsQuery.error.message, true)}
+                </p>
+              )}
             </Input>
             <Input id="skill-experience">
               <Input.Label>{t("profile.experienceLevelLabel")}</Input.Label>

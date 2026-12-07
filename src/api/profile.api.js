@@ -25,15 +25,6 @@ export const PROFILE_LANGUAGES = [
   { id: 3, code: "fr", name: "الفرنسية" },
 ];
 
-export const PROFILE_SKILL_CATALOG = [
-  { id: 1, name: "اللغة الإنجليزية" },
-  { id: 2, name: "اللغة العربية" },
-  { id: 3, name: "Python" },
-  { id: 4, name: "JavaScript" },
-  { id: 5, name: "التصميم الجرافيكي" },
-  { id: 6, name: "التصوير الفوتوغرافي" },
-];
-
 export const MOCK_PROFILE_DATA = {
   id: 1,
   fullName: "ليان الخطيب",
@@ -222,7 +213,15 @@ function normalizeSkill(skill, fallbackId) {
     hourlyRate: firstDefined(
       skill?.hourlyRate,
       skill?.HourlyRate,
+      skill?.pricePerHour,
+      skill?.PricePerHour,
       skill?.hourly_rate,
+      skill?.skill?.hourlyRate,
+      skill?.skill?.HourlyRate,
+      skill?.skill?.pricePerHour,
+      skill?.skill?.PricePerHour,
+      skill?.Skill?.HourlyRate,
+      skill?.Skill?.PricePerHour,
     ),
   };
 }

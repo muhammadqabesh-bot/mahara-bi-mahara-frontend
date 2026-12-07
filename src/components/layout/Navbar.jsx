@@ -1,24 +1,44 @@
 import { useEffect, useRef, useState } from "react";
-import { Wallet2, LogOut, Menu, X, Settings } from "lucide-react";
+import {
+  ChevronDown,
+  Globe2,
+  LogOut,
+  Menu,
+  UserRound,
+  Wallet2,
+  X,
+} from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import { useAuth } from "../../hooks/useAuth";
+import { useProfile } from "../../hooks/useProfile";
 import useDashboardStats from "../../hooks/useDashboardStats";
 import Logo from "../../assets/Logo.png";
 
 export default function Navbar() {
   const { t, i18n } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user: authUser, logout } = useAuth();
+  const profileQuery = useProfile();
+  const profile = profileQuery.data?.profile;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState(null);
   const isMobileMenuOpen = mobileMenuPath === pathname;
   const mobileMenuRef = useRef(null);
-  const displayName = user?.FullName || t("navbar.defaultName");
-  const profileImage = user?.ProfileImage;
+  const profileDropdownRef = useRef(null);
+  const displayName =
+    profile?.fullName ||
+    authUser?.fullName ||
+    authUser?.FullName ||
+    t("navbar.defaultName");
+  const profileImage =
+    profile?.profileImage ||
+    profile?.ProfileImage ||
+    authUser?.profileImage ||
+    authUser?.ProfileImage;
   const dashboardStats = useDashboardStats();
   const availableBalance = dashboardStats.data?.availableBalance ?? 0;
 
@@ -35,6 +55,26 @@ export default function Navbar() {
     return () =>
       document.removeEventListener("pointerdown", handleOutsidePointerDown);
   }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+
+    const handleOutsidePointerDown = (event) => {
+      if (!profileDropdownRef.current?.contains(event.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   const signOut = () => {
     setMobileMenuPath(null);
@@ -120,6 +160,18 @@ export default function Navbar() {
           >
             {t("navbar.requests")}
           </NavLink>
+          <NavLink
+            to="/disputes"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                isActive
+                  ? "bg-primary-700 text-white"
+                  : "text-neutral-600 hover:bg-neutral-50"
+              }`
+            }
+          >
+            {t("navbar.disputes")}
+          </NavLink>
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 sm:gap-4 lg:flex">
@@ -144,12 +196,16 @@ export default function Navbar() {
               </span>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <Link
-              to="/profile"
-              onClick={() => setProfileMenuOpen(false)}
-              className="flex min-w-0 items-center gap-2 rounded-full py-1 ps-1 pe-2 text-neutral-800 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          <div ref={profileDropdownRef} className="relative">
+            <Button
+              type="button"
+              variant="ghostSoft"
+              size="sm"
               aria-label={t("navbar.profileAria", { name: displayName })}
+              aria-expanded={profileMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setProfileMenuOpen((open) => !open)}
+              className="h-10 min-w-0 gap-2 rounded-full px-1.5 pe-2 text-neutral-800 hover:bg-primary-50"
             >
               {profileImage ? (
                 <img
@@ -165,52 +221,60 @@ export default function Navbar() {
               <span className="hidden max-w-28 truncate text-sm font-semibold xl:block">
                 {displayName}
               </span>
-            </Link>
-            <div className="relative">
-              <Button
-                type="button"
-                variant="ghostSoft"
-                size="sm"
-                aria-label={t("navbar.accountOptions")}
-                aria-expanded={profileMenuOpen}
-                aria-haspopup="menu"
-                onClick={() => setProfileMenuOpen((open) => !open)}
-                className="h-9 min-w-0 gap-1 rounded-full px-2 text-neutral-700"
-              >
-                <Settings size={16} aria-hidden="true" />
-                <span className="hidden xl:inline">{t("navbar.options")}</span>
-              </Button>
+              <ChevronDown
+                size={15}
+                className={`shrink-0 transition-transform ${profileMenuOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </Button>
 
-              {profileMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute left-0 top-[calc(100%+10px)] z-40 w-52 rounded-2xl border border-primary-100 bg-white p-2 shadow-lg"
+            {profileMenuOpen && (
+              <div
+                role="menu"
+                className="absolute end-0 top-[calc(100%+10px)] z-40 min-w-[200px] rounded-2xl border border-slate-100 bg-white py-2 shadow-lg"
+              >
+                <Link
+                  to="/profile"
+                  role="menuitem"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex h-10 items-center gap-3 px-4 text-sm font-semibold text-neutral-700 transition-colors hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-primary-600"
                 >
-                  <p className="m-0 truncate px-3 py-2 text-sm font-bold text-neutral-800">
-                    {displayName}
-                  </p>
-                  <Link
-                    to="/profile"
-                    role="menuitem"
-                    onClick={() => setProfileMenuOpen(false)}
-                    className="flex h-10 items-center rounded-xl px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-600"
-                  >
-                    {t("navbar.profile")}
-                  </Link>
-                  <Button
+                  <UserRound size={17} aria-hidden="true" />
+                  {t("navbar.profile")}
+                </Link>
+                <Link
+                  to="/wallet"
+                  role="menuitem"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex h-10 items-center gap-3 px-4 text-sm font-semibold text-neutral-700 transition-colors hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-primary-600"
+                >
+                  <Wallet2 size={17} aria-hidden="true" />
+                  {t("navbar.wallet")}
+                </Link>
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
+                  role="menuitem"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    i18n.changeLanguage(i18n.language.startsWith("ar") ? "en" : "ar");
+                  }}
+                  className="flex h-10 w-full items-center gap-3 px-4 text-start text-sm font-semibold text-neutral-700 transition-colors hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-primary-600"
+                >
+                  <Globe2 size={17} aria-hidden="true" />
+                  {i18n.language.startsWith("ar") ? "English" : "العربية"}
+                </button>
+                <div className="my-1 border-t border-slate-100" />
+                <button
+                  type="button"
                   role="menuitem"
                   onClick={signOut}
-                  className="h-10 w-full justify-start rounded-xl border-0 text-error hover:bg-error/5"
+                  className="flex h-10 w-full items-center gap-3 px-4 text-start text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-600"
                 >
-                  <LogOut size={16} aria-hidden="true" />
+                  <LogOut size={17} aria-hidden="true" />
                   {t("navbar.logout")}
-                  </Button>
-                </div>
-              )}
-            </div>
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -351,6 +415,13 @@ export default function Navbar() {
                   className={mobileLinkClass}
                 >
                   {t("navbar.requests")}
+                </NavLink>
+                <NavLink
+                  to="/disputes"
+                  onClick={() => setMobileMenuPath(null)}
+                  className={mobileLinkClass}
+                >
+                  {t("navbar.disputes")}
                 </NavLink>
                 <NavLink
                   to="/profile"

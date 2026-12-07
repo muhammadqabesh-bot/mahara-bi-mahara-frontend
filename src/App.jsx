@@ -11,6 +11,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminSkillRequests from "./pages/admin/AdminSkillRequests";
 import AdminWarnings from "./pages/admin/AdminWarnings";
 import AdminBadges from "./pages/admin/AdminBadges";
+import AdminDisputes from "./pages/admin/AdminDisputes";
 import MemberLayout from "./components/layout/MemberLayout";
 import Landing from "./pages/public/Landing";
 import Login from "./pages/public/Login";
@@ -123,6 +124,7 @@ function App() {
               />
               <Route path="/admin/warnings" element={<AdminWarnings />} />
               <Route path="/admin/badges" element={<AdminBadges />} />
+              <Route path="/admin/disputes" element={<AdminDisputes />} />
             </Route>
           </Route>
         </Route>
