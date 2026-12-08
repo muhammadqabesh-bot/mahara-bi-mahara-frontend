@@ -38,7 +38,7 @@ export default function RequestsHeader({
 
   return (
     <>
-      <header className="relative overflow-hidden rounded-2xl bg-primary-800 p-5 text-white sm:p-7">
+      <header className="relative w-full overflow-hidden rounded-2xl bg-primary-800 p-5 text-white sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-12 -top-20 h-56 w-56 rounded-full border-[1.25rem] border-white/5"

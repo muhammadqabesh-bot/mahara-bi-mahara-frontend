@@ -385,9 +385,9 @@ export default function Disputes() {
   return (
     <main
       dir={i18n.dir()}
-      className="mx-auto w-full max-w-[76rem] space-y-5 px-4 py-7 sm:px-7 sm:py-9 lg:px-10"
+      className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 py-7 sm:py-9"
     >
-      <section className="relative isolate overflow-hidden rounded-[1.6rem] bg-grad-royal px-5 py-6 text-white shadow-[0_18px_50px_-28px_rgba(51,21,81,0.65)] sm:px-8 sm:py-8">
+      <section className="relative isolate w-full overflow-hidden rounded-[1.6rem] bg-grad-royal px-5 py-6 text-white shadow-[0_18px_50px_-28px_rgba(51,21,81,0.65)] sm:px-8 sm:py-8">
         <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-24 -z-10 h-64 w-64 rounded-full border-[28px] border-white/[0.08]" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">

@@ -123,12 +123,12 @@ export default function Home() {
 
   return (
     <main
-      className="min-h-[calc(100dvh-76px)] bg-neutral-50 px-4 py-6 sm:px-7 sm:py-8 lg:px-10"
+      className="min-h-[calc(100dvh-76px)] bg-neutral-50 py-6 sm:py-8"
       dir="rtl"
     >
-      <div className="mx-auto max-w-[1440px] space-y-6">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="space-y-3">
-          <section className="relative grid min-h-[190px] grid-cols-[76px_minmax(0,1fr)] grid-rows-[1fr_auto_1fr] items-center gap-x-3 gap-y-2 overflow-hidden rounded-[26px] bg-grad-royal px-4 py-5 text-white sm:min-h-[210px] sm:grid-cols-[120px_minmax(0,1fr)_auto_130px] sm:grid-rows-1 sm:gap-x-5 sm:px-8 sm:py-4">
+          <section className="relative grid w-full min-h-[190px] grid-cols-[76px_minmax(0,1fr)] grid-rows-[1fr_auto_1fr] items-center gap-x-3 gap-y-2 overflow-hidden rounded-[26px] bg-grad-royal px-4 py-5 text-white sm:min-h-[210px] sm:grid-cols-[120px_minmax(0,1fr)_auto_130px] sm:grid-rows-1 sm:gap-x-5 sm:px-8 sm:py-4">
             <img
               src={RocketIcon}
               alt=""
@@ -141,18 +141,13 @@ export default function Home() {
               <p className="mb-0 mt-2 text-[10px] leading-5 text-white/70 sm:mt-3 sm:text-sm">
                 استمر في تعليمك وتعلّمك للمهارات واكسب المزيد
               </p>
-              <p className="mb-0 mt-1 flex flex-wrap items-baseline gap-2 text-xs font-bold sm:mt-2 sm:text-base">
-                <span className="text-[30px] font-extrabold leading-none text-accent-500 sm:text-[40px]">
-                  2
-                </span>
-                يوم متبقي للخطة المجانية
-              </p>
             </div>
             <div className="col-span-2 col-start-1 row-start-2 flex flex-wrap justify-center gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex-nowrap sm:gap-3">
               <Button
                 type="button"
                 variant="secondary"
                 size="sm"
+                onClick={() => navigate("/explore")}
                 className="h-9 min-w-[110px] rounded-xl px-4 text-xs text-primary-800 sm:min-w-[120px]"
               >
                 احجز درساً
@@ -161,6 +156,7 @@ export default function Home() {
                 type="button"
                 variant="outline"
                 size="sm"
+                onClick={() => navigate("/profile")}
                 className="h-9 min-w-[110px] rounded-xl border-2 border-white bg-transparent px-4 text-xs text-white hover:bg-white/10 sm:min-w-[120px]"
               >
                 علم مهارة

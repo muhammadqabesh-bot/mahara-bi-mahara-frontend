@@ -369,10 +369,10 @@ export default function Bookings() {
 
   return (
     <main
-      className="min-h-[calc(100dvh-76px)] bg-neutral-50 px-4 py-7 sm:px-7 sm:py-9 lg:px-10"
+      className="min-h-[calc(100dvh-76px)] bg-neutral-50 py-7 sm:py-9"
       dir={i18n.dir()}
     >
-      <div className="mx-auto max-w-[76rem] space-y-5">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <BookingsHeader
           role={role}
           onRoleChange={(nextRole) => {

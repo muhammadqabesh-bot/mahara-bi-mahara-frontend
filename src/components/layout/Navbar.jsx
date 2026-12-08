@@ -94,10 +94,10 @@ export default function Navbar() {
     <header className="sticky top-0 z-30 bg-white">
       <nav
         aria-label={t("navbar.mainNavigation")}
-        className="relative mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10"
+        className="relative mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-5 lg:px-6"
         dir={i18n.dir()}
       >
-        <div className="hidden shrink-0 items-center gap-8 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <Link
             to="/explore"
             onClick={() => setMobileMenuPath(null)}
@@ -110,12 +110,12 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
+        <div className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
           <NavLink
             to="/explore"
             end
             className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              `shrink-0 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-colors xl:px-3 ${
                 isActive
                   ? "bg-primary-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-50"
@@ -127,7 +127,7 @@ export default function Navbar() {
           <NavLink
             to="/explore/teachers-and-skills"
             className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              `shrink-0 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-colors xl:px-3 ${
                 isActive
                   ? "bg-primary-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-50"
@@ -139,7 +139,7 @@ export default function Navbar() {
           <NavLink
             to="/bookings"
             className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              `shrink-0 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-colors xl:px-3 ${
                 isActive
                   ? "bg-primary-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-50"
@@ -151,7 +151,7 @@ export default function Navbar() {
           <NavLink
             to="/requests"
             className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              `shrink-0 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-colors xl:px-3 ${
                 isActive
                   ? "bg-primary-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-50"
@@ -163,7 +163,7 @@ export default function Navbar() {
           <NavLink
             to="/disputes"
             className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              `shrink-0 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-colors xl:px-3 ${
                 isActive
                   ? "bg-primary-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-50"
@@ -174,17 +174,17 @@ export default function Navbar() {
           </NavLink>
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 sm:gap-4 lg:flex">
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/wallet"
               aria-label={t("navbar.openWalletBalance")}
-              className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+              className="shrink-0 whitespace-nowrap rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
               <Chip
                 size="sm"
                 active
-                className="h-8 gap-2 whitespace-nowrap bg-accent-500 px-4 text-[11px] font-bold text-primary-900 hover:bg-accent-500"
+                className="h-8 shrink-0 gap-2 whitespace-nowrap bg-accent-500 px-3 text-[11px] font-bold text-primary-900 hover:bg-accent-500"
               >
                 <Wallet2 size={15} aria-hidden="true" />
                 {t("navbar.balanceAmount", { amount: Number(availableBalance).toLocaleString("en-US") })}
@@ -196,7 +196,7 @@ export default function Navbar() {
               </span>
             )}
           </div>
-          <div ref={profileDropdownRef} className="relative">
+          <div ref={profileDropdownRef} className="relative shrink-0">
             <Button
               type="button"
               variant="ghostSoft"
@@ -205,7 +205,7 @@ export default function Navbar() {
               aria-expanded={profileMenuOpen}
               aria-haspopup="menu"
               onClick={() => setProfileMenuOpen((open) => !open)}
-              className="h-10 min-w-0 gap-2 rounded-full px-1.5 pe-2 text-neutral-800 hover:bg-primary-50"
+              className="h-10 min-w-0 shrink-0 gap-2 whitespace-nowrap rounded-full px-1.5 pe-2 text-neutral-800 hover:bg-primary-50"
             >
               {profileImage ? (
                 <img

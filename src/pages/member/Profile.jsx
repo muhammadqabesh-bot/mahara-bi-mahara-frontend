@@ -442,7 +442,7 @@ export default function Profile() {
 
   if (profileQuery.isLoading) {
     return (
-      <main className="mx-auto max-w-[72rem] px-4 py-10" dir={i18n.dir()}>
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" dir={i18n.dir()}>
         <Card className="animate-pulse p-8 text-sm text-neutral-500">
           {t("profile.loading")}
         </Card>
@@ -452,7 +452,7 @@ export default function Profile() {
 
   if (!profile) {
     return (
-      <main className="mx-auto max-w-[72rem] px-4 py-10" dir={i18n.dir()}>
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" dir={i18n.dir()}>
         <Card className="p-8 text-sm text-error">
           {profileQuery.error?.message
             ? translateServerMessage(profileQuery.error.message, true)
@@ -490,10 +490,10 @@ export default function Profile() {
 
   return (
     <main
-      className="min-h-[calc(100dvh-76px)] bg-neutral-50 px-4 py-7 sm:px-7 sm:py-9 lg:px-10"
+      className="min-h-[calc(100dvh-76px)] bg-neutral-50 py-7 sm:py-9"
       dir={i18n.dir()}
     >
-      <div className="mx-auto max-w-[72rem] space-y-5">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-1 mt-0 text-xs font-bold tracking-wide text-accent-600">

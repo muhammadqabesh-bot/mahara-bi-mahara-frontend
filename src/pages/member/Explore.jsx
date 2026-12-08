@@ -181,10 +181,10 @@ export default function Explore() {
 
   return (
     <main
-      className="min-h-[calc(100dvh-76px)] bg-neutral-50 px-4 py-6 sm:px-7 sm:py-8 lg:px-10"
+      className="min-h-[calc(100dvh-76px)] bg-neutral-50 py-6 sm:py-8"
       dir="rtl"
     >
-      <div className="mx-auto max-w-[1440px] space-y-6">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <section aria-label="البحث عن المدرّسين والمهارات">
           <form
             onSubmit={(event) => {
