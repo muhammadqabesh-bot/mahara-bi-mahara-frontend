@@ -994,6 +994,8 @@
     "requestStatus": "حالة الطلب"
   },
   "bookings": {
+    "viewSchedule": "عرض مواعيدي",
+    "mySchedule": "مواعيدي",
     "status": {
       "pending": "بانتظار القبول",
       "accepted": "مقبولة / قادمة",
@@ -1135,7 +1137,27 @@
     "submitReview": "إرسال التقييم",
     "reviewSubmitting": "جارٍ إرسال التقييم..."
   },
+  "busySchedule": {
+    "title": "الأوقات المشغولة",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "updating": "جارٍ تحديث المواعيد...",
+    "loading": "جارٍ تحميل الأوقات المشغولة...",
+    "loadError": "تعذّر تحميل الأوقات المشغولة: {{message}}",
+    "retry": "إعادة المحاولة",
+    "missingUser": "تعذّر تحديد المستخدم لعرض المواعيد.",
+    "selectDate": "{{date}}{{busy}}",
+    "busy": "مشغول",
+    "unavailable": "غير متاح: {{startTime}} - {{endTime}}",
+    "availableDay": "جميع الأوقات متاحة في هذا اليوم من ناحية الحجوزات المسجلة.",
+    "errors": {
+      "invalidDateRange": "نطاق التاريخ غير صالح.",
+      "forbidden": "ليس لديك صلاحية لعرض جدول مواعيد هذا المستخدم.",
+      "userNotFound": "المستخدم المطلوب غير موجود."
+    }
+  },
   "requests": {
+    "viewStudentSchedule": "عرض مواعيد الطالب",
     "eyebrow": "مساحة التواصل والتنسيق",
     "title": "طلبات التواصل",
     "description": "تابع طلبات تبادل المهارات، نسّق مواعيد الدروس، وارجع إلى كل دورة تواصل بسهولة.",

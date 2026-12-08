@@ -9,6 +9,7 @@ import Pagination from "../../components/ui/Pagination";
 import BookingsHeader from "../../components/bookings/BookingsHeader";
 import CreateLessonModal from "../../components/bookings/CreateLessonModal";
 import DisputeLessonModal from "../../components/bookings/DisputeLessonModal";
+import BusyScheduleCalendar from "../../components/schedule/BusyScheduleCalendar";
 import LessonCard from "../../components/bookings/LessonCard";
 import LessonDetailsModal from "../../components/bookings/LessonDetailsModal";
 import ReviewLessonModal from "../../components/bookings/ReviewLessonModal";
@@ -30,6 +31,7 @@ import { useCreateReview } from "../../hooks/useReviews";
 import { useOpenLessonDispute } from "../../hooks/useDisputes";
 import { useMyConnectRequests } from "../../hooks/useConnectRequests";
 import { useProfile } from "../../hooks/useProfile";
+import { useAuth } from "../../hooks/useAuth";
 import { translateServerMessage } from "../../utils/translateServerMessage";
 
 const PAGE_LIMIT = 10;
@@ -52,6 +54,7 @@ function toLocalDateTime(value) {
 
 export default function Bookings() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [role, setRole] = useState("learner");
   const [activeStatus, setActiveStatus] = useState("pending");
@@ -77,7 +80,18 @@ export default function Bookings() {
     { direction: "received", page: 1, limit: 100 },
     { enabled: dialog?.type === "create" },
   );
-  const profileQuery = useProfile({ enabled: dialog?.type === "create" });
+  const profileQuery = useProfile({
+    enabled:
+      dialog?.type === "create" || dialog?.type === "busy-schedule",
+  });
+  const currentUserId =
+    (profileQuery.data?.source === "api"
+      ? profileQuery.data.profile?.id
+      : null) ??
+    user?.id ??
+    user?.Id ??
+    user?.userId ??
+    user?.UserId;
 
   const lessons = lessonsQuery.data?.items || [];
   const acceptedRequests = (acceptedRequestsQuery.data?.items || []).filter(
@@ -387,6 +401,7 @@ export default function Bookings() {
           statusCounts={statusCounts}
           availableBalance={availableBalance}
           reservedBalance={reservedBalance}
+          onViewSchedule={() => setDialog({ type: "busy-schedule" })}
           onCreate={() =>
             setDialog({
               type: "create",
@@ -565,6 +580,17 @@ export default function Bookings() {
             })
           }
         />
+      )}
+      {dialog?.type === "busy-schedule" && (
+        <Modal onClose={() => setDialog(null)} size="lg">
+          <Modal.Header>{t("bookings.mySchedule")}</Modal.Header>
+          <Modal.Body>
+            <BusyScheduleCalendar
+              userId={currentUserId}
+              title={t("busySchedule.title")}
+            />
+          </Modal.Body>
+        </Modal>
       )}
       {dialog?.type === "cancel" && (
         <Modal onClose={() => setDialog(null)} size="sm">

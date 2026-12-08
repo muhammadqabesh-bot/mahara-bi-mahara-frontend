@@ -185,6 +185,34 @@ function normalizeSkill(skill, fallbackId) {
     skill?.Skill?.Id,
   );
   const typeValue = String(skillType).toUpperCase();
+  const rawRate =
+    skill?.hourlyRate ??
+    skill?.pricePerHour ??
+    skill?.rate ??
+    skill?.price ??
+    skill?.cost ??
+    skill?.HourlyRate ??
+    skill?.PricePerHour ??
+    skill?.Rate ??
+    skill?.Price ??
+    skill?.Cost ??
+    skill?.hourly_rate ??
+    skill?.skill?.hourlyRate ??
+    skill?.skill?.pricePerHour ??
+    skill?.skill?.rate ??
+    skill?.skill?.price ??
+    skill?.skill?.cost ??
+    skill?.skill?.HourlyRate ??
+    skill?.skill?.PricePerHour ??
+    skill?.Skill?.HourlyRate ??
+    skill?.Skill?.PricePerHour ??
+    null;
+  const hourlyRate =
+    rawRate !== null &&
+    rawRate !== "" &&
+    !Number.isNaN(Number(rawRate))
+      ? Number(rawRate)
+      : rawRate;
 
   return {
     id: firstDefined(
@@ -210,19 +238,7 @@ function normalizeSkill(skill, fallbackId) {
       skill?.ExperienceLevel,
       1,
     ),
-    hourlyRate: firstDefined(
-      skill?.hourlyRate,
-      skill?.HourlyRate,
-      skill?.pricePerHour,
-      skill?.PricePerHour,
-      skill?.hourly_rate,
-      skill?.skill?.hourlyRate,
-      skill?.skill?.HourlyRate,
-      skill?.skill?.pricePerHour,
-      skill?.skill?.PricePerHour,
-      skill?.Skill?.HourlyRate,
-      skill?.Skill?.PricePerHour,
-    ),
+    hourlyRate,
   };
 }
 

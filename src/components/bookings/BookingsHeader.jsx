@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CalendarDays,
   CreditCard,
   GraduationCap,
   Plus,
@@ -19,6 +20,7 @@ export default function BookingsHeader({
   availableBalance,
   reservedBalance,
   onCreate,
+  onViewSchedule,
 }) {
   const { t } = useTranslation();
   return (
@@ -98,17 +100,28 @@ export default function BookingsHeader({
             </button>
           ))}
         </div>
-        {role === "teacher" && (
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant="primary"
+            variant="outline"
             size="sm"
-            onClick={onCreate}
+            onClick={onViewSchedule}
           >
-            <Plus size={17} aria-hidden="true" />
-            {t("bookings.createLesson")}
+            <CalendarDays size={16} aria-hidden="true" />
+            {t("bookings.viewSchedule")}
           </Button>
-        )}
+          {role === "teacher" && (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={onCreate}
+            >
+              <Plus size={17} aria-hidden="true" />
+              {t("bookings.createLesson")}
+            </Button>
+          )}
+        </div>
       </div>
 
       <div

@@ -995,6 +995,8 @@
     "requestStatus": "Request status"
   },
   "bookings": {
+    "viewSchedule": "View my schedule",
+    "mySchedule": "My schedule",
     "status": {
       "pending": "Pending acceptance",
       "accepted": "Accepted / upcoming",
@@ -1136,7 +1138,27 @@
     "submitReview": "Submit review",
     "reviewSubmitting": "Sending review..."
   },
+  "busySchedule": {
+    "title": "Busy times",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "updating": "Updating schedule...",
+    "loading": "Loading busy times...",
+    "loadError": "Could not load busy times: {{message}}",
+    "retry": "Try again",
+    "missingUser": "Could not identify the user whose schedule to display.",
+    "selectDate": "{{date}}{{busy}}",
+    "busy": "busy",
+    "unavailable": "Unavailable: {{startTime}} - {{endTime}}",
+    "availableDay": "All times on this day are available based on recorded bookings.",
+    "errors": {
+      "invalidDateRange": "The date range is invalid.",
+      "forbidden": "You are not allowed to view this user's schedule.",
+      "userNotFound": "The requested user was not found."
+    }
+  },
   "requests": {
+    "viewStudentSchedule": "View the learner's schedule",
     "eyebrow": "Your space to connect and coordinate",
     "title": "Contact requests",
     "description": "Track skill-exchange requests, arrange lesson times, and revisit each connection with ease.",

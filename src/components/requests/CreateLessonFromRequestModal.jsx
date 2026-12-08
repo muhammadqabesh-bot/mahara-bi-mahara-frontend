@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus } from "lucide-react";
+import { CalendarDays, CalendarPlus } from "lucide-react";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Modal from "../ui/Modal";
+import BusyScheduleCalendar from "../schedule/BusyScheduleCalendar";
 import { useConnectRequest } from "../../hooks/useConnectRequests";
 import { useProfile } from "../../hooks/useProfile";
 
@@ -15,6 +16,7 @@ export default function CreateLessonFromRequestModal({
   error = "",
 }) {
   const { t } = useTranslation();
+  const [showStudentSchedule, setShowStudentSchedule] = useState(false);
   const [values, setValues] = useState({
     date: "",
     time: "",
@@ -25,6 +27,14 @@ export default function CreateLessonFromRequestModal({
   const requestDetails = useConnectRequest(request.id, request.direction);
   const profileQuery = useProfile();
   const detailedRequest = requestDetails.data || request;
+  const learnerId =
+    request.learner?.id ??
+    detailedRequest.learner?.id ??
+    request.other?.id ??
+    detailedRequest.other?.id ??
+    request.learnerUserId ??
+    detailedRequest.learnerUserId ??
+    "";
   const skillOptions = useMemo(() => {
     const profileSkills =
       profileQuery.data?.source === "api"
@@ -119,7 +129,7 @@ export default function CreateLessonFromRequestModal({
   };
 
   return (
-    <Modal onClose={onClose} size="md">
+    <Modal onClose={onClose} size={showStudentSchedule ? "lg" : "md"}>
       <Modal.Header>{t("requests.createLessonTitle")}</Modal.Header>
       <Modal.Body>
         {error && (
@@ -128,17 +138,39 @@ export default function CreateLessonFromRequestModal({
           </p>
         )}
         <div className="mb-4 rounded-xl bg-primary-50 p-4">
-          <p className="m-0 text-sm font-bold text-primary-800">
-            {request.other.fullName || t("requests.unknownPerson")} · {request.skillName}
-          </p>
-          <p className="mb-0 mt-1 text-xs text-primary-700">
-            {t("requests.fixedRate", {
-              amount: Number(
-                selectedSkill?.hourlyRate ?? request.hourlyRate,
-              ).toLocaleString("en-US"),
-            })}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="m-0 text-sm font-bold text-primary-800">
+                {request.other.fullName || t("requests.unknownPerson")} · {request.skillName}
+              </p>
+              <p className="mb-0 mt-1 text-xs text-primary-700">
+                {t("requests.fixedRate", {
+                  amount: Number(
+                    selectedSkill?.hourlyRate ?? request.hourlyRate,
+                  ).toLocaleString("en-US"),
+                })}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-expanded={showStudentSchedule}
+              onClick={() => setShowStudentSchedule((current) => !current)}
+            >
+              <CalendarDays size={15} aria-hidden="true" />
+              {t("requests.viewStudentSchedule")}
+            </Button>
+          </div>
         </div>
+        {showStudentSchedule && (
+          <div className="mb-4">
+            <BusyScheduleCalendar
+              userId={learnerId}
+              title={t("requests.viewStudentSchedule")}
+            />
+          </div>
+        )}
         <form id="request-lesson-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
           <Input id="request-lesson-skill" className="sm:col-span-2">
             <Input.Label>{t("requests.lessonSkill")}</Input.Label>

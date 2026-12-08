@@ -67,6 +67,37 @@ function getSkillName(skill, t, skillCatalog) {
   );
 }
 
+function getRawHourlyRate(skill) {
+  return (
+    skill?.hourlyRate ??
+    skill?.pricePerHour ??
+    skill?.rate ??
+    skill?.price ??
+    skill?.cost ??
+    skill?.HourlyRate ??
+    skill?.PricePerHour ??
+    skill?.Rate ??
+    skill?.Price ??
+    skill?.Cost ??
+    null
+  );
+}
+
+function formatHourlyRate(skill, t, language) {
+  const rawRate = getRawHourlyRate(skill);
+  if (rawRate === null || rawRate === undefined) {
+    return t("profile.priceUnavailable");
+  }
+  if (rawRate !== "" && !Number.isNaN(Number(rawRate))) {
+    return t("common.perHour", {
+      amount: Number(rawRate).toLocaleString(
+        language === "en" ? "en-US" : "ar-SY",
+      ),
+    });
+  }
+  return String(rawRate);
+}
+
 function getLanguageItems(languages) {
   if (!Array.isArray(languages)) return [];
   return languages
@@ -142,7 +173,7 @@ function FormField({ id, label, value, onChange, ...inputProps }) {
   );
 }
 
-function SkillList({ title, description, type, skills, skillCatalog, onEdit, onDelete, onAdd, t }) {
+function SkillList({ title, description, type, skills, skillCatalog, onEdit, onDelete, onAdd, t, language }) {
   const isOffer = type === "OFFER";
   const Icon = isOffer ? BookOpen : Globe;
 
@@ -186,11 +217,7 @@ function SkillList({ title, description, type, skills, skillCatalog, onEdit, onD
                     </p>
                     {isOffer && (
                       <p className="mb-0 mt-2 text-sm font-bold text-primary-700">
-                        {skill.hourlyRate === null || skill.hourlyRate === undefined
-                          ? t("profile.priceUnavailable")
-                          : t("common.perHour", {
-                              amount: Number(skill.hourlyRate).toLocaleString("en-US"),
-                            })}
+                        {formatHourlyRate(skill, t, language)}
                       </p>
                     )}
                   </div>
@@ -243,6 +270,9 @@ function SkillList({ title, description, type, skills, skillCatalog, onEdit, onD
 
 export default function Profile() {
   const { t, i18n } = useTranslation();
+  const language = (i18n.resolvedLanguage || i18n.language || "ar").startsWith("en")
+    ? "en"
+    : "ar";
   const profileQuery = useProfile();
   const skillsQuery = useAllSkills();
   const profileMutation = useProfileMutation();
@@ -297,12 +327,13 @@ export default function Profile() {
   };
 
   const openSkillEditor = (type, skill = null) => {
+    const rawRate = getRawHourlyRate(skill);
     setSkillDraft({
       type,
       id: skill?.id,
       skillId: skill?.skillId ?? "",
       experienceLevel: String(skill?.experienceLevel ?? ""),
-      hourlyRate: skill?.hourlyRate ?? "",
+      hourlyRate: rawRate === null ? "" : String(rawRate),
     });
     setDialog({ type: skill ? "edit-skill" : "add-skill" });
   };
@@ -660,6 +691,7 @@ export default function Profile() {
             description={t("profile.offerDescription")}
             skills={profile.offerSkills}
             skillCatalog={skillCatalog}
+            language={language}
             onEdit={openSkillEditor}
             onDelete={removeSkill}
             onAdd={openSkillEditor}
@@ -671,6 +703,7 @@ export default function Profile() {
             description={t("profile.seekDescription")}
             skills={profile.seekSkills}
             skillCatalog={skillCatalog}
+            language={language}
             onEdit={openSkillEditor}
             onDelete={removeSkill}
             onAdd={openSkillEditor}
