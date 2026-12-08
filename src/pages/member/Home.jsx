@@ -10,6 +10,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import SkillCard from "../../components/ui/SkillCard";
@@ -69,6 +70,7 @@ function StatItem({ icon: Icon, label, value }) {
 }
 
 export default function Home() {
+  const { t } = useTranslation();
   const { user: authUser } = useAuth();
   const profileQuery = useProfile();
   const profile = profileQuery.data?.profile;
@@ -147,10 +149,10 @@ export default function Home() {
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => navigate("/explore")}
+                onClick={() => navigate("/explore/teachers-and-skills")}
                 className="h-9 min-w-[110px] rounded-xl px-4 text-xs text-primary-800 sm:min-w-[120px]"
               >
-                احجز درساً
+                {t("homePage.bookLesson")}
               </Button>
               <Button
                 type="button"
@@ -159,7 +161,7 @@ export default function Home() {
                 onClick={() => navigate("/profile")}
                 className="h-9 min-w-[110px] rounded-xl border-2 border-white bg-transparent px-4 text-xs text-white hover:bg-white/10 sm:min-w-[120px]"
               >
-                علم مهارة
+                {t("homePage.teachSkill")}
               </Button>
             </div>
             <img
